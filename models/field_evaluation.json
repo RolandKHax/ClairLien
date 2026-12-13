@@ -1,0 +1,61 @@
+{
+  "sets": [
+    {
+      "file": "field_test.csv",
+      "n": 65,
+      "n_legit": 65,
+      "n_phish": 0,
+      "flagged": 2,
+      "false_alarm_rate": 0.0308,
+      "detected": 0,
+      "recall": null,
+      "median_score_pct": 0.1,
+      "p95_score_pct": 50.0,
+      "details": [
+        {
+          "url": "https://www.bmcecapitalbourse.com/fr/marches/actions",
+          "score_pct": 98.5
+        },
+        {
+          "url": "https://www.enssup.gov.ma/fr/actualites/1234",
+          "score_pct": 78.5
+        }
+      ],
+      "missed": []
+    },
+    {
+      "file": "field_test_phishing.csv",
+      "n": 15,
+      "n_legit": 0,
+      "n_phish": 15,
+      "flagged": 0,
+      "false_alarm_rate": null,
+      "detected": 15,
+      "recall": 1.0,
+      "median_score_pct": 100.0,
+      "p95_score_pct": 100.0,
+      "details": [],
+      "missed": []
+    },
+    {
+      "file": "field_test_v2.csv",
+      "n": 50,
+      "n_legit": 50,
+      "n_phish": 0,
+      "flagged": 0,
+      "false_alarm_rate": 0.0,
+      "detected": 0,
+      "recall": null,
+      "median_score_pct": 0.4,
+      "p95_score_pct": 34.7,
+      "details": [],
+      "missed": []
+    }
+  ],
+  "total_legit": 115,
+  "total_flagged": 2,
+  "total_false_alarm_rate": 0.0174,
+  "total_phish": 15,
+  "total_detected": 15,
+  "total_recall": 1.0
+}

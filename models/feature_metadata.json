@@ -1,0 +1,331 @@
+[
+ {
+  "name": "url_length",
+  "label_fr": "Longueur totale de l'URL",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "car."
+ },
+ {
+  "name": "hostname_length",
+  "label_fr": "Longueur du nom d'hôte",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "car."
+ },
+ {
+  "name": "path_length",
+  "label_fr": "Longueur du chemin (Path)",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "car."
+ },
+ {
+  "name": "query_length",
+  "label_fr": "Longueur de la requête (Query)",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "car."
+ },
+ {
+  "name": "digit_ratio_url",
+  "label_fr": "Ratio de chiffres (URL)",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "ratio"
+ },
+ {
+  "name": "digit_ratio_hostname",
+  "label_fr": "Ratio de chiffres (Host)",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "ratio"
+ },
+ {
+  "name": "special_char_ratio",
+  "label_fr": "Ratio de caractères spéciaux",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "ratio"
+ },
+ {
+  "name": "uppercase_ratio",
+  "label_fr": "Ratio de majuscules",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "ratio"
+ },
+ {
+  "name": "vowel_consonant_ratio",
+  "label_fr": "Ratio voyelles / consonnes (Host)",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "ratio"
+ },
+ {
+  "name": "entropy_url",
+  "label_fr": "Entropie de Shannon (URL)",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "bits"
+ },
+ {
+  "name": "entropy_hostname",
+  "label_fr": "Entropie de Shannon (Host)",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "bits"
+ },
+ {
+  "name": "longest_token_hostname",
+  "label_fr": "Token le plus long (Host)",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "car."
+ },
+ {
+  "name": "avg_token_length",
+  "label_fr": "Longueur moyenne des tokens",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "car."
+ },
+ {
+  "name": "hex_encoding_count",
+  "label_fr": "Encodages hexadécimaux (%XX)",
+  "family": "Lexicale & Statistique",
+  "is_dynamic": false,
+  "unit": "occ."
+ },
+ {
+  "name": "num_dots",
+  "label_fr": "Nombre de points (.)",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "occ."
+ },
+ {
+  "name": "num_hyphens_hostname",
+  "label_fr": "Tirets (-) dans le Host",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "occ."
+ },
+ {
+  "name": "num_underscores",
+  "label_fr": "Tirets bas (_) dans l'URL",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "occ."
+ },
+ {
+  "name": "num_slashes",
+  "label_fr": "Profondeur du chemin (/)",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "niveaux"
+ },
+ {
+  "name": "num_query_params",
+  "label_fr": "Nombre de paramètres Query",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "param."
+ },
+ {
+  "name": "subdomain_depth",
+  "label_fr": "Profondeur de sous-domaines",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "niveaux"
+ },
+ {
+  "name": "subdomain_of_known_domain",
+  "label_fr": "Sous-domaine d'un domaine établi",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "has_at_symbol",
+  "label_fr": "Présence du symbole @",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "has_double_slash_path",
+  "label_fr": "Double slash (//) dans le chemin",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "has_ip_address",
+  "label_fr": "Hôte sous forme d'adresse IP",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "has_non_standard_port",
+  "label_fr": "Port réseau non-standard",
+  "family": "Structurelle & Syntaxique",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "sensitive_words_count",
+  "label_fr": "Mots-clés sensibles (Login/Urgence)",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "mots"
+ },
+ {
+  "name": "brand_in_subdomain_or_path",
+  "label_fr": "Marque usurpée (Sous-domaine/Path)",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "brand_left_of_domain",
+  "label_fr": "Marque placée à gauche du domaine",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "brand_on_unknown_domain",
+  "label_fr": "Marque connue évoquée sur un domaine inconnu",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "min_brand_levenshtein_dist",
+  "label_fr": "Distance Typosquatting minimale",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "dist."
+ },
+ {
+  "name": "has_punycode_or_homograph",
+  "label_fr": "Attaque Homographe / Punycode (xn--)",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "is_suspicious_tld",
+  "label_fr": "Extension TLD à haut risque",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "is_url_shortener",
+  "label_fr": "Service raccourcisseur d'URL",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "is_free_hosting_or_tunnel",
+  "label_fr": "Hébergeur gratuit / Tunnel / DDNS",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "has_suspicious_file_ext",
+  "label_fr": "Extension de fichier à risque (.php/.exe)",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "nlp_char_ngram_score",
+  "label_fr": "Score IA Morphologique (Char N-Grams)",
+  "family": "Anti-Évasion & Marques",
+  "is_dynamic": false,
+  "unit": "prob."
+ },
+ {
+  "name": "is_https",
+  "label_fr": "Protocole chiffré HTTPS",
+  "family": "Domaine, DNS & TLS",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "domain_age_days",
+  "label_fr": "Âge du domaine (WHOIS)",
+  "family": "Domaine, DNS & TLS",
+  "is_dynamic": true,
+  "unit": "jours"
+ },
+ {
+  "name": "dns_valid_records",
+  "label_fr": "Enregistrements DNS/MX cohérents",
+  "family": "Domaine, DNS & TLS",
+  "is_dynamic": true,
+  "unit": "bool"
+ },
+ {
+  "name": "tls_cert_trust_score",
+  "label_fr": "Score de confiance certificat TLS",
+  "family": "Domaine, DNS & TLS",
+  "is_dynamic": true,
+  "unit": "score"
+ },
+ {
+  "name": "domain_in_top_tranco",
+  "label_fr": "Domaine dans le Top Mondial (Tranco)",
+  "family": "Domaine, DNS & TLS",
+  "is_dynamic": false,
+  "unit": "bool"
+ },
+ {
+  "name": "tranco_rank",
+  "label_fr": "Rang de réputation du domaine (1 500 000 = inconnu)",
+  "family": "Domaine, DNS & TLS",
+  "is_dynamic": false,
+  "unit": "rang"
+ },
+ {
+  "name": "redirect_count",
+  "label_fr": "Nombre de redirections HTTP/JS",
+  "family": "Comportement, Redirections & DOM",
+  "is_dynamic": true,
+  "unit": "sauts"
+ },
+ {
+  "name": "has_cross_domain_redirect",
+  "label_fr": "Redirection vers domaine tiers",
+  "family": "Comportement, Redirections & DOM",
+  "is_dynamic": true,
+  "unit": "bool"
+ },
+ {
+  "name": "has_external_form_action",
+  "label_fr": "Formulaire <form> vers domaine externe",
+  "family": "Comportement, Redirections & DOM",
+  "is_dynamic": true,
+  "unit": "bool"
+ },
+ {
+  "name": "external_resources_ratio",
+  "label_fr": "Ratio de ressources externes (DOM)",
+  "family": "Comportement, Redirections & DOM",
+  "is_dynamic": true,
+  "unit": "ratio"
+ },
+ {
+  "name": "dom_obfuscation_flags",
+  "label_fr": "Indicateurs d'obfuscation DOM/JS",
+  "family": "Comportement, Redirections & DOM",
+  "is_dynamic": true,
+  "unit": "score"
+ }
+]

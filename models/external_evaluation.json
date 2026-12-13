@@ -1,0 +1,76 @@
+{
+  "date_mesure": "2026-12-11T23:35:05Z",
+  "seuil_servi": 0.782,
+  "phishtank": {
+    "n": 1000,
+    "detecte_pct": 50.6,
+    "a_verifier_pct": 40.9,
+    "non_detecte_pct": 8.5,
+    "usurpation_rattrapee": 0,
+    "attendu": "detecte"
+  },
+  "par_annee": {
+    "phishtank": {
+      "2023": {
+        "n": 134,
+        "detecte_pct": 59.0
+      },
+      "2024": {
+        "n": 377,
+        "detecte_pct": 37.4
+      },
+      "2025": {
+        "n": 158,
+        "detecte_pct": 53.8
+      },
+      "2026": {
+        "n": 312,
+        "detecte_pct": 60.6
+      }
+    },
+    "phishtank_bis": {
+      "2023": {
+        "n": 134,
+        "detecte_pct": 54.5
+      },
+      "2024": {
+        "n": 377,
+        "detecte_pct": 52.3
+      },
+      "2025": {
+        "n": 158,
+        "detecte_pct": 51.9
+      },
+      "2026": {
+        "n": 312,
+        "detecte_pct": 47.8
+      }
+    }
+  },
+  "phishtank_bis": {
+    "n": 1000,
+    "detecte_pct": 51.5,
+    "a_verifier_pct": 38.4,
+    "non_detecte_pct": 10.1,
+    "usurpation_rattrapee": 0,
+    "attendu": "detecte"
+  },
+  "tranco_top10000": {
+    "n": 1000,
+    "detecte_pct": 0.8,
+    "a_verifier_pct": 0.4,
+    "non_detecte_pct": 98.8,
+    "usurpation_rattrapee": 0,
+    "attendu": "detecte=faute"
+  },
+  "tranco_10000_100000": {
+    "n": 1000,
+    "detecte_pct": 3.3,
+    "a_verifier_pct": 0.0,
+    "non_detecte_pct": 96.7,
+    "usurpation_rattrapee": 0,
+    "attendu": "detecte=faute"
+  },
+  "auc_externe": 0.8571,
+  "latence_ms_par_url": 11.0
+}

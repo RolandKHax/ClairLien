@@ -1,0 +1,58 @@
+# ---------------------------------------------------------------------------
+# ClairLien — ce qui n'entre pas dans le dépôt
+# ---------------------------------------------------------------------------
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Caches d'outils : navigateur de captures (300 Mo), polices, matplotlib
+.cache/
+.config/
+.local/
+
+# Système
+.DS_Store
+Thumbs.db
+sudo_as_admin_successful
+
+# Sorties intermédiaires LaTeX (les PDF livrés, eux, sont versionnés)
+*.log
+*.aux
+*.toc
+*.out
+*.nav
+*.snm
+*.vrb
+*.synctex.gz
+docs/**/build/
+
+# Archives et fichiers de travail hors périmètre
+archives/
+outils/captures_*.png
+*.zip
+*.deb
+
+# Jeux extérieurs téléchargés (régénérables : scripts/evaluate_external.py)
+data/external/
+
+# Réglages personnels d'un éditeur
+.vscode/
+.idea/
+
+# Pièces jointes de la conversation (captures envoyées pour diagnostic)
+uploads/
+
+# Cache de réputation produit à l'exécution (adresses IP et pays des domaines
+# analysés). Régénérable : il se remplit tout seul au premier appel.
+data/geoip_cache.json
+
+# Livrables de publication, produits localement : jamais versionnés
+ClairLien.bundle
+ClairLien-depot.tar.gz

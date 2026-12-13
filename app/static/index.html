@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClairLien — Ce lien est-il piégé ?</title>
+<meta name="description" content="Vérifiez une adresse sans ouvrir la page. Un verdict clair, les signes qui l'expliquent, et un score pour aller plus loin.">
+<meta name="theme-color" content="#FBFAF7">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+/* ============================== 1. JETONS ============================== */
+:root{
+  /* fond chaud, encre très sombre : le « sobre premium » tient à ce contraste */
+  --bg:#FBFAF7; --card:#FFFFFF; --soft:#F3F1EC; --line:#E7E3DA; --line2:#EFECE5;
+  --ink:#14110C; --ink2:#413A31; --mut:#6E6459; --mut2:#948A7E;
+  /* charte : doré, blanc, noir, vert, bleu, rouge, violet */
+  --gold:#A5761B; --gold-s:#FAF1DC; --gold-line:#EADFC2;
+  --green:#0E7A45; --green-s:#E7F4EC; --green-line:#CFE7D8;
+  --blue:#1F5FAE;  --blue-s:#E8F0FA;  --blue-line:#CBDCF0;
+  --red:#B42318;   --red-s:#FDECEA;   --red-line:#F3D3CE;
+  --violet:#5B44C7; --violet-s:#EEEAFC; --violet-line:#DCD4F6;
+  /* accents secondaires, uniquement en mode analyste */
+  --orange:#A85A16; --violet2:#4C3AAE;
+
+  --r:14px; --r-lg:20px; --r-s:10px;
+  --sh:0 1px 2px rgba(20,17,12,.04), 0 6px 22px rgba(20,17,12,.05);
+  --sh-lg:0 2px 6px rgba(20,17,12,.05), 0 18px 48px rgba(20,17,12,.10);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+html[data-theme="dark"]{
+  --bg:#12110E; --card:#1A1815; --soft:#211E1A; --line:#302C25; --line2:#282419;
+  --ink:#F6F3EC; --ink2:#D4CDC1; --mut:#A79D90; --mut2:#8A8073;
+  --gold:#E0B457; --gold-s:#2C2517; --gold-line:#463A20;
+  --green:#5FCF95; --green-s:#12291D; --green-line:#1F4630;
+  --blue:#8AB6F0;  --blue-s:#141E2B;  --blue-line:#23374F;
+  --red:#F58C82;   --red-s:#2B1512;   --red-line:#4A221C;
+  --violet:#B6A5F7; --violet-s:#1D1930; --violet-line:#332C52;
+  --orange:#E5A262; --violet2:#C3B4FA;
+  --sh:0 1px 2px rgba(0,0,0,.3), 0 6px 22px rgba(0,0,0,.25);
+  --sh-lg:0 2px 6px rgba(0,0,0,.35), 0 18px 48px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums;transition:background .3s var(--ease),color .3s var(--ease)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+::selection{background:var(--gold-s);color:var(--ink)}
+.hidden{display:none!important}
+.mut{color:var(--mut)}.tiny{font-size:12.5px}.mono{font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* ============================== 2. EN-TÊTE ============================== */
+.top{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:18px;padding:12px 0;max-width:var(--w);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:-.02em;flex:none}
+.brand svg{color:var(--ink)}
+.brand i{color:var(--violet);font-style:normal;font-weight:700}
+.tabs{display:flex;gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px}
+.tabs button{padding:7px 14px;border-radius:9px;font-size:13.5px;font-weight:550;color:var(--mut);transition:background .18s,color .18s}
+.tabs button[aria-current="page"]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut);white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+.pill.down i{background:var(--red)}
+.iconbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;color:var(--ink2);background:var(--card);transition:background .18s,border-color .18s,color .18s}
+.iconbtn:hover{background:var(--soft);border-color:var(--line)}
+.seg{display:flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:2px;position:relative}
+.seg button{padding:6px 12px;border-radius:9px;font-size:13px;font-weight:550;color:var(--mut);transition:color .18s,background .18s}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+@media(max-width:820px){
+  .top-in{gap:10px;flex-wrap:wrap}
+  .tabs{order:3;width:100%;justify-content:center}
+  .pill{display:none}
+}
+
+/* ============================== 3. MISE EN PAGE ============================== */
+:root{--w:1120px;--pad:clamp(18px,4vw,40px)}
+main{max-width:var(--w);margin:0 auto;padding:var(--pad) var(--pad) 80px}
+.view{display:none}
+.view.on{display:block}
+.hi{animation:rise .5s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.06;letter-spacing:-.035em;font-weight:700;margin:0 0 14px;max-width:19ch}
+h1 em{font-style:normal;color:var(--gold)}
+.sub{font-size:16.5px;color:var(--ink2);margin:0;max-width:58ch}
+h2{font-size:16px;letter-spacing:-.01em;margin:0 0 4px;font-weight:650}
+.hint{font-size:13px;color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh)}
+.head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+
+/* ============================== 4. CHAMP D'ANALYSE ============================== */
+.search{margin-top:28px;max-width:820px}
+.search-box{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);
+  padding:7px 7px 7px 18px;box-shadow:var(--sh);transition:border-color .2s,box-shadow .2s,transform .2s var(--ease)}
+.search-box:focus-within{border-color:var(--ink);box-shadow:var(--sh-lg)}
+.search-box svg{color:var(--mut2);flex:none}
+.search-box input{flex:1;min-width:0;border:0;outline:0;background:none;font:15px var(--mono);color:var(--ink);padding:13px 0}
+.search-box input::placeholder{font-family:var(--sans);color:var(--mut2)}
+.go{height:48px;padding:0 24px;border-radius:13px;background:var(--ink);color:var(--bg);font-weight:650;font-size:14.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s var(--ease),opacity .2s;min-width:118px}
+.go:hover{transform:translateY(-1px)}
+.go:active{transform:translateY(0)}
+.go:disabled{opacity:.55;cursor:default;transform:none}
+.spin{width:15px;height:15px;border:2px solid color-mix(in srgb,var(--bg) 40%,transparent);border-top-color:var(--bg);border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.below{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 2px 0;font-size:12.5px;color:var(--mut);max-width:820px}
+kbd{font:11.5px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 5px;background:var(--soft);color:var(--ink2)}
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0;max-width:820px;font-size:13px;color:var(--mut)}
+@media(max-width:640px){.cases{grid-template-columns:1fr}}
+.cases-lbl{grid-column:1/-1;margin:0 0 2px;font-size:12px;letter-spacing:.02em;text-transform:uppercase;color:var(--mut2);font-weight:600}
+.cases-lbl + .case{grid-column:auto}
+#casesBox{margin-top:12px;max-width:820px}
+#casesBox > summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);
+  border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--card);transition:border-color .16s,color .16s}
+#casesBox > summary:hover{border-color:var(--ink2);color:var(--ink2)}
+#casesBox > summary::-webkit-details-marker{display:none}
+#casesBox > summary::before{content:"+";font-weight:600;color:var(--mut2)}
+#casesBox[open] > summary::before{content:"–"}
+.case{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);font-size:12.5px;color:var(--ink2);transition:border-color .16s,background .16s,transform .12s;text-align:left;min-width:0}
+.case b{font-weight:600;font-variant-numeric:tabular-nums;flex:none;min-width:38px}
+.case span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font:11.5px var(--mono)}
+.case:hover{border-color:var(--ink2);transform:translateY(-1px)}
+.case i{width:7px;height:7px;border-radius:50%;flex:none}
+.chip{max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);font:12px var(--mono);color:var(--ink2);transition:border-color .18s,background .18s,transform .12s}
+.chip:hover{border-color:var(--ink);transform:translateY(-1px)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:550;
+  color:var(--ink2);display:inline-flex;align-items:center;gap:7px;transition:background .18s,border-color .18s}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary:hover{opacity:.9;background:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* ============================== 5. ÉTAT VIDE ============================== */
+.empty{margin-top:30px;padding:26px;border:1px dashed var(--line);border-radius:var(--r-lg);background:transparent;max-width:820px}
+.empty b{display:block;font-size:15px;margin-bottom:2px}
+.empty p{margin:0;color:var(--mut);font-size:14px}
+.engage{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:34px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.engage > div{background:var(--card);padding:20px 22px}
+.engage h3{margin:0 0 5px;font-size:14px;font-weight:650;display:flex;align-items:center;gap:8px}
+.engage h3 i{width:9px;height:9px;border-radius:3px;background:var(--c,var(--gold));flex:none}
+.engage p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.5}
+@media(max-width:760px){.engage{grid-template-columns:1fr}}
+
+/* ============================== 6. VERDICT ============================== */
+.result{margin-top:26px;scroll-margin-top:84px}
+.verdict{padding:clamp(20px,3vw,30px) clamp(20px,3vw,32px);border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--card)) 0%,var(--card) 62%);position:relative;overflow:hidden}
+.verdict::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--accent)}
+.verdict.bad{--accent:var(--red);--accent-s:var(--red-s)}
+.verdict.prob{--accent:var(--blue);--accent-s:var(--blue-s)}
+.verdict.warn{--accent:var(--gold);--accent-s:var(--gold-s)}
+.verdict.ok{--accent:var(--green);--accent-s:var(--green-s)}
+.v-top{display:flex;gap:26px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border-radius:999px;background:var(--accent-s);
+  border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);color:var(--accent);font-size:12.5px;font-weight:650;letter-spacing:.01em}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.v-domain{font-size:clamp(22px,3vw,30px);font-weight:680;letter-spacing:-.03em;margin:14px 0 4px;word-break:break-word}
+.v-url{font:12.5px var(--mono);color:var(--mut);word-break:break-all;max-width:56ch}
+.v-plain{font-size:16.5px;line-height:1.5;color:var(--ink2);margin:16px 0 0;max-width:62ch}
+/* mesure du score : anneau en analyste, phrase en utilisateur */
+.gauge{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ring{--p:0;width:132px;height:132px;border-radius:50%;position:relative;
+  background:conic-gradient(var(--accent) calc(var(--p)*1%),color-mix(in srgb,var(--accent) 12%,transparent) 0);
+  display:grid;place-items:center}
+.ring::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--card)}
+.ring b{position:relative;z-index:1;font-size:34px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;font-weight:700}
+.ring span{position:relative;z-index:1;font-size:11px;color:var(--mut);margin-top:2px}
+.gauge em{font-style:normal;font-size:11.5px;color:var(--mut);text-align:center;max-width:20ch;line-height:1.35}
+.ratio{display:flex;align-items:center;gap:10px;margin-top:18px}
+.ratio-bar{display:block;position:relative;flex:1;height:7px;border-radius:99px;background:var(--soft);overflow:visible}
+.ratio-fill{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width 1s var(--ease)}
+.ratio-thr{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink2);opacity:.55}
+.ratio-thr::after{content:"seuil";position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--mut);white-space:nowrap}
+.ratio em{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}
+.notes{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.note{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:12px;background:var(--gold-s);
+  border:1px solid var(--gold-line);font-size:13.5px;color:var(--ink2);line-height:1.5}
+.note svg{flex:none;color:var(--gold);margin-top:1px}
+.advice{margin-top:16px;padding:13px 15px;border-radius:12px;background:var(--accent-s);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);
+  font-size:14.5px;font-weight:550;color:var(--ink)}
+.v-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line2)}
+.v-foot .meta{font-size:12px;color:var(--mut);display:flex;gap:16px;flex-wrap:wrap}
+.v-foot .meta b{color:var(--ink2);font-weight:600}
+.v-acts{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+.act{height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:12.5px;font-weight:550;
+  color:var(--ink2);display:inline-flex;align-items:center;gap:6px;transition:background .16s,transform .12s,border-color .16s}
+.act:hover{background:var(--soft);transform:translateY(-1px)}
+.act.ok{background:var(--green-s);border-color:var(--green-line);color:var(--green)}
+@media(max-width:700px){
+  .v-top{flex-direction:column}
+  .gauge{align-self:flex-start;flex-direction:row;align-items:center;gap:14px}
+  .ring{width:96px;height:96px}.ring b{font-size:26px}
+  .v-acts{margin-left:0;width:100%}.act{flex:1;justify-content:center}
+}
+
+/* ============================== 7. BLOCS DE PREUVE ============================== */
+.grid{margin-top:20px;display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.one{grid-template-columns:1fr}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.pane{padding:20px 22px}
+.pane .hint{margin-bottom:16px}
+.reveal > *{animation:rise .45s var(--ease) both}
+.reveal > *:nth-child(2){animation-delay:.05s}
+.reveal > *:nth-child(3){animation-delay:.1s}
+
+/* raisons */
+.lvl{display:inline-block;margin-left:9px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;
+  vertical-align:middle;border:1px solid transparent}
+.lvl.bad{color:#B42318;background:#FDECEA;border-color:#F5C2BD}
+.lvl.prob{color:#1D4ED8;background:#EAF0FE;border-color:#C3D4FA}
+.lvl.warn{color:#8A5A00;background:#FBF3DC;border-color:#EAD7A2}
+.lvl.ok{color:#067647;background:#E7F5EE;border-color:#B7E1C9}
+.lvlhint{margin-top:-2px !important}
+.why li.contre .num{background:#E7F5EE;color:#067647}
+.tag{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;
+  color:#067647;background:#E7F5EE;border:1px solid #B7E1C9;vertical-align:1px}
+.why{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.why li{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:13px 0;border-top:1px solid var(--line2);cursor:default}
+.why li:first-child{border-top:0;padding-top:2px}
+.why .num{width:24px;height:24px;border-radius:8px;background:var(--soft);color:var(--mut);display:grid;place-items:center;
+  font:600 11.5px var(--sans);font-variant-numeric:tabular-nums}
+.why b{display:block;font-size:14px;font-weight:620;margin-bottom:2px}
+.why p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.why li.plus{--w:0;opacity:.85}
+.why.quiet li{border-top-color:var(--line2)}
+.why .quiet-b{color:var(--mut);font-weight:600}
+
+/* modèles */
+.model{display:grid;grid-template-columns:132px 1fr 66px;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line2);font-size:13.5px}
+.model:first-of-type{border-top:0}
+.model .bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.model .bar i{display:block;height:100%;border-radius:99px;background:var(--accent,var(--ink));transition:width .8s var(--ease)}
+.model .val{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;font-size:12.5px;color:var(--ink2)}
+.model .role{grid-column:1/-1;font-size:11.5px;color:var(--mut2);margin-top:-6px}
+
+/* découpage */
+.segs{display:flex;flex-wrap:wrap;gap:4px;font:13px var(--mono);line-height:1.9;word-break:break-all}
+.seg{padding:2px 6px;border-radius:6px;cursor:pointer;border-bottom:2px solid transparent;transition:background .15s,border-color .15s}
+.seg.safe{background:var(--soft)}
+.seg.medium{background:var(--gold-s);color:color-mix(in srgb,var(--gold) 70%,var(--ink))}
+.seg.high{background:var(--gold-s);color:var(--gold);border-bottom-color:var(--gold)}
+.seg.critical{background:var(--red-s);color:var(--red);border-bottom-color:var(--red)}
+.seg.sel{outline:2px solid var(--ink);outline-offset:1px}
+.seg-why{margin-top:14px;padding:12px 14px;border-radius:11px;background:var(--soft);font-size:13.5px;color:var(--ink2);min-height:44px}
+.seg-why b{color:var(--ink)}
+
+/* chaîne de résolution */
+.chain{display:flex;flex-direction:column;gap:0;margin:0}
+.chain .ln{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line2)}
+.chain .ln:first-child{border-top:0}
+.chain .k{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut2);font-weight:600}
+.chain .v{font:13px var(--mono);word-break:break-all}
+.chain .v.bad{color:var(--red)}.chain .v.ok{color:var(--green)}
+.chain .why2{grid-column:2;font-size:12.5px;color:var(--mut);margin-top:3px}
+
+/* trajet */
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:18px 1fr auto;gap:12px;align-items:center;padding:8px 0;font-size:13.5px;position:relative}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:8px;top:26px;bottom:-8px;width:1px;background:var(--line)}
+.steps .dot{width:9px;height:9px;border-radius:50%;background:var(--line);justify-self:center;position:relative;z-index:1}
+.steps li.done .dot{background:var(--ink)}
+.steps .t{font:12px var(--mono);color:var(--mut);font-variant-numeric:tabular-nums}
+.steps .track{display:none}
+
+/* familles : en analyste seulement */
+.fams{display:flex;flex-direction:column;gap:10px}
+.fam{display:grid;grid-template-columns:1fr 52px;gap:8px 12px;align-items:center;font-size:13px}
+.fam .nm{display:flex;justify-content:space-between;gap:10px}
+.fam .bar{grid-column:1/-1;height:5px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:-4px}
+.fam .bar i{display:block;height:100%;background:var(--violet);border-radius:99px;transition:width .8s var(--ease)}
+
+/* recommandations */
+.acts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;counter-reset:a}
+.acts li{display:grid;grid-template-columns:24px 1fr;gap:12px;font-size:13.8px;line-height:1.5;color:var(--ink2)}
+.acts li::before{counter-increment:a;content:counter(a);width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);
+  display:grid;place-items:center;font:600 11.5px var(--sans);margin-top:1px}
+
+/* détails repliés */
+details.more{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+details.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2);list-style:none;display:flex;align-items:center;gap:8px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"+";margin-left:auto;color:var(--mut2);font-size:15px}
+details.more[open] summary::after{content:"–"}
+details.more summary span{font-weight:400;color:var(--mut);font-size:12.5px}
+details.more > div,details.more > pre{margin-top:12px}
+
+/* tableaux secondaires */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut2);font-weight:600;padding:0 10px 8px 0;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line2);vertical-align:top}
+.code{font:11.5px var(--mono);color:var(--mut);background:var(--soft);padding:2px 6px;border-radius:6px;white-space:nowrap}
+pre.json{margin:0;padding:14px;background:var(--soft);border-radius:12px;font:11.5px/1.5 var(--mono);color:var(--ink2);
+  max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+
+/* ============================== 8. CARTE À TRANSMETTRE ============================== */
+.capture{margin-top:20px;padding:20px 22px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--card);box-shadow:var(--sh-lg);
+  animation:rise .35s var(--ease) both}
+.cap-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cap-head b{font-size:14px;flex:1}
+.cap{border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:var(--bg);transition:border-color .2s,box-shadow .2s;position:relative}
+.cap.clean{border-color:transparent;box-shadow:none;background:var(--bg)}
+.cap-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.cap-score{font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.cap-score span{font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0}
+.cap-meta b{display:block;font-size:15px;margin-bottom:4px}
+.cap-note{margin:14px 0 0;font-size:12.5px;color:var(--mut)}
+
+/* ============================== 9. LOT ============================== */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;margin-top:24px}
+@media(max-width:980px){.split{grid-template-columns:1fr}}
+textarea{width:100%;min-height:150px;resize:none;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;
+  font:13px/1.6 var(--mono);color:var(--ink);background:var(--bg);outline:0;transition:border-color .18s,box-shadow .18s}
+textarea:focus{border-color:var(--ink);box-shadow:none}
+.batch-card textarea:focus{outline:0}
+.batch-card{padding:16px}
+.batch-card textarea{border:0;padding:6px 6px 10px;background:transparent}
+.batch-card textarea:focus{box-shadow:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:12px;border-top:1px solid var(--line2)}
+.count{font-size:12.5px;color:var(--mut);margin-right:auto;font-variant-numeric:tabular-nums}
+.tally{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tally li{background:var(--card);padding:12px 13px;cursor:pointer;transition:background .16s;position:relative}
+.tally li:hover{background:var(--soft)}
+.tally li[aria-pressed="true"]{background:var(--soft)}
+.tally b{display:block;font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.tally span{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.tally span i{width:7px;height:7px;border-radius:2px;flex:none}
+.tally .bad b{color:var(--red)}.tally .warn b{color:var(--blue)}.tally .mid b{color:var(--gold)}.tally .ok b{color:var(--green)}
+.dist{display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--soft);margin-top:12px}
+.dist i{height:100%;transition:width .6s var(--ease)}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input[type=search]{flex:1;min-width:160px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+  padding:0 12px;font:13px var(--sans);color:var(--ink);outline:0}
+.toolbar input[type=search]:focus{border-color:var(--ink)}
+.tablewrap{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+table.lot{width:100%;border-collapse:collapse;font-size:13px}
+table.lot th{text-align:left;padding:10px 14px;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut2);
+  font-weight:600;background:var(--soft);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+table.lot th.num{text-align:right;width:78px}
+table.lot td{padding:11px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.lot tr:last-child td{border-bottom:0}
+table.lot tbody tr{transition:background .14s;cursor:pointer}
+table.lot tbody tr:hover{background:var(--soft)}
+table.lot tbody tr:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+table.lot td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+table.lot .who{font:12.5px var(--mono);word-break:break-all}
+table.lot .sub2{font-size:11.5px;color:var(--mut);margin-top:3px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;white-space:nowrap}
+.tag i{width:6px;height:6px;border-radius:50%;flex:none}
+.tag.bad{background:var(--red-s);color:var(--red)}.tag.warn{background:var(--blue-s);color:var(--blue)}
+.tag.mid{background:var(--gold-s);color:var(--gold)}.tag.ok{background:var(--green-s);color:var(--green)}
+.tag.bad i{background:var(--red)}.tag.warn i{background:var(--blue)}
+.tag.mid i{background:var(--gold)}.tag.ok i{background:var(--green)}
+
+/* ============================== 10. LIMITES ============================== */
+.limits{margin-top:26px}
+.limits summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:16px 20px;font-size:14px;font-weight:600;
+  border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:background .18s}
+.limits summary::-webkit-details-marker{display:none}
+.limits summary:hover{background:var(--soft)}
+.limits summary small{font-weight:400;color:var(--mut);font-size:12.5px;margin-left:auto;text-align:right}
+.lim-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-top:0;
+  border-radius:0 0 var(--r) var(--r);overflow:hidden}
+.lim{background:var(--card);padding:18px 20px}
+.lim h4{margin:0 0 4px;font-size:13.5px;font-weight:650}
+.lim p{margin:0;font-size:13px;color:var(--mut);line-height:1.5}
+@media(max-width:760px){.lim-grid{grid-template-columns:1fr}}
+
+
+
+/* mode analyste : densité et accents */
+body[data-mode="analyst"] .an{display:revert}
+.an{display:none}
+body[data-mode="analyst"] .an{display:revert}
+.an-flex{display:none}
+body[data-mode="analyst"] .an-flex{display:block}
+</style>
+</head>
+<body data-mode="user">
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#" id="brand" aria-label="ClairLien, accueil">
+      <svg width="26" height="26" viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3.5 39 9.3v12.4c0 8.6-6 16.2-16 20.1C13 37.9 7 30.3 7 21.7V9.3L23 3.5Z" fill="currentColor"/><circle cx="19.6" cy="23.4" r="6.4" fill="none" stroke="var(--bg)" stroke-width="2.6"/><circle cx="26.8" cy="17.6" r="6.4" fill="none" stroke="var(--violet)" stroke-width="2.6"/></svg>
+      <span>Clair<i>Lien</i></span>
+    </a>
+    <nav class="tabs" aria-label="Navigation">
+      <button data-view="verify" aria-current="page">Vérifier un lien</button>
+      <button data-view="batch">Analyser un lot</button>
+    </nav>
+    <div class="top-right">
+      <span class="pill" id="apiPill"><i></i><span id="apiTxt">API connectée</span></span>
+      <div class="seg" role="group" aria-label="Lecture de l'interface">
+        <button data-mode="user" aria-pressed="true" title="Raccourci : m">Utilisateur</button>
+        <button data-mode="analyst" aria-pressed="false" title="Raccourci : m">Analyste</button>
+      </div>
+      <button class="iconbtn" id="themeBtn" aria-pressed="false" aria-label="Changer de thème" title="Thème sombre">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============================ ÉCRAN 1 : VÉRIFIER ============================ -->
+  <section class="view on" id="view-verify" aria-label="Vérifier un lien">
+    <div class="hi">
+      <h1>Ce lien est-il <em>piégé</em> ?</h1>
+      <p class="sub">Collez une adresse. On vous dit si vous pouvez cliquer, pourquoi, et ce qu'il faut faire.</p>
+    </div>
+
+    <div class="search hi">
+      <div class="search-box">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+        <input id="urlInput" type="text" inputmode="url" spellcheck="false" autocomplete="off" autocapitalize="off"
+               placeholder="https://exemple.com/connexion" aria-label="Adresse à vérifier">
+        <button class="go" id="analyzeBtn">Vérifier</button>
+      </div>
+      <details id="casesBox">
+        <summary>Liens de test par niveau de risque <span class="mut">0 % à 100 %</span></summary>
+        <div class="cases" id="cases" aria-label="Un lien de test par niveau de risque">
+          <span class="cases-lbl">Les quatre verdicts&nbsp;:</span>
+        </div>
+        <div class="cases" id="scale" aria-label="Un lien par dizaine de risque"></div>
+      </details>
+
+    </div>
+
+    <!-- état vide -->
+    <div id="result" class="result" aria-live="polite" aria-busy="false">
+      <!-- Ce que l'outil ne peut pas faire, dit à l'endroit où l'on commence :
+           mesuré sur 42 251 liens piégés vérifiés et 10 000 domaines légitimes. -->
+      <p class="caveat" id="perimetre" style="margin:0 0 18px;font-size:12.8px;line-height:1.55;color:var(--mut)">
+        L'analyse ne voit que la forme de l'adresse : ni le contenu de la page, ni son auteur.
+        Sur des liens piégés déjà connus, elle en repère environ la moitié ; sur des sites légitimes
+        au domaine bien classé, elle se trompe dans moins de 1 % des cas. Un doute affiché n'est pas
+        une preuve, et un feu vert n'est pas une garantie.
+      </p>
+      <div class="engage" id="engage">
+        <div style="--c:var(--gold)"><h3><i></i>Un verdict clair</h3><p>Une phrase d'action, un niveau de risque, jamais un jargon.</p></div>
+        <div style="--c:var(--blue)"><h3><i></i>Les preuves</h3><p>L'adresse découpée partie par partie, et les signes qui ont compté.</p></div>
+        <div style="--c:var(--green)"><h3><i></i>Rien n'est ouvert</h3><p>Aucune page visitée, aucun script exécuté : l'analyse porte sur le texte.</p></div>
+      </div>
+    </div>
+
+    <!-- contexte avancé : analyste seulement -->
+
+    <!-- carte à transmettre -->
+    <div class="capture hidden" id="capture" aria-live="polite">
+      <div class="cap-head">
+        <b>Verdict à transmettre</b>
+        <button class="act" id="captureFrame">Sans le cadre</button>
+        <button class="act" id="captureClose" aria-label="Fermer l'aperçu">Fermer</button>
+      </div>
+      <div id="captureBody"></div>
+    </div>
+
+  </section>
+
+  <!-- ============================ ÉCRAN 2 : LOT ============================ -->
+  <section class="view" id="view-batch" aria-label="Analyser un lot">
+    <div class="hi">
+      <h1>Jusqu'à cent adresses,<br>en une fois.</h1>
+      <p class="sub">Une adresse par ligne, ou collez un courriel entier dont les liens seront extraits.</p>
+    </div>
+
+    <div class="split">
+      <div>
+        <div class="card batch-card hi">
+          <textarea id="batchInput" spellcheck="false" aria-label="Adresses à analyser" placeholder="https://exemple.com/a&#10;https://exemple.com/b"></textarea>
+          <div class="row">
+            <span class="count" id="batchCount">0 adresse</span>
+            <button class="btn" id="batchMail" title="Extraire les liens d'un texte ou d'un courriel collé">Extraire les liens</button>
+            <button class="btn" id="batchClear">Vider</button>
+            <button class="btn primary" id="batchBtn">Analyser</button>
+          </div>
+        </div>
+        <div id="batchResult" style="margin-top:16px" aria-live="polite" aria-busy="false"></div>
+      </div>
+
+      <aside>
+        <div class="card pane hi">
+          <h2>Répartition</h2>
+          <p class="hint" id="batchTotal">Aucune analyse pour l'instant.</p>
+          <ul class="tally" id="batchSummary">
+            <li class="bad" data-f="bad" role="button" tabindex="0" aria-pressed="false"><b>0</b><span><i style="background:var(--red)"></i>Critique</span></li>
+            <li class="warn" data-f="warn" role="button" tabindex="0" aria-pressed="false"><b>0</b><span><i style="background:var(--blue)"></i>Probable</span></li>
+            <li class="mid" data-f="mid" role="button" tabindex="0" aria-pressed="false"><b>0</b><span><i style="background:var(--gold)"></i>Zone grise</span></li>
+            <li class="ok" data-f="ok" role="button" tabindex="0" aria-pressed="false"><b>0</b><span><i style="background:var(--green)"></i>Légitime</span></li>
+          </ul>
+          <div class="row" style="border-top:1px solid var(--line2);margin-top:16px;padding-top:14px;flex-direction:column;align-items:stretch;gap:8px">
+            <label class="hint hidden" id="csvOnly" for="csvCritiques" style="display:flex;align-items:center;gap:8px;margin:0 0 2px">
+              <input type="checkbox" id="csvCritiques" style="width:15px;height:15px;accent-color:var(--ink)">
+              <span>Seulement les cas critiques</span></label>
+            <a class="btn hidden" id="csvBtn" style="justify-content:center;text-decoration:none" download>Exporter en CSV</a>
+            <p class="hint hidden" id="csvStatus" style="margin:2px 0 0" role="status"></p>
+          </div>
+          <p class="hint" style="margin:14px 0 0">Cliquez sur une ligne du tableau pour ouvrir l'analyse détaillée. Le domaine seul est interrogé, jamais le contenu des pages.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="i-alert"><path d="M12 8.5v4.2"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/><path d="M10.3 3.9 2.6 17.2A1.6 1.6 0 0 0 4 19.6h16a1.6 1.6 0 0 0 1.4-2.4L13.7 3.9a1.6 1.6 0 0 0-2.8 0Z"/></g>
+  <g id="i-info"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r=".9" fill="currentColor" stroke="none"/></g>
+  <g id="i-copy"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></g>
+  <g id="i-shield"><path d="M12 3.2 19 5.8v5.4c0 3.9-2.8 7.2-7 8.8-4.2-1.6-7-4.9-7-8.8V5.8L12 3.2Z"/><path d="m9.2 11.6 2 2 3.6-3.8"/></g>
+  <g id="i-share"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.6 7 8.4 6 8.4-6"/></g>
+  <g id="i-check"><path d="m4 12.5 5 5L20 6.5"/></g>
+</defs></svg>
+
+<script>
+"use strict";
+/* ============================== 0. OUTILS ============================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fr = (v, d = 1) => Number(v).toFixed(d).replace(".", ",");
+const pctTxt = (v, d = 1) => `${fr(v, d)} %`;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const icon = (id, n = 14) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#${id}"/></svg>`;
+const LEVEL = { critical: "bad", high: "prob", medium: "warn", suspect: "warn", safe: "ok", legit: "ok" };
+const levelClass = (l, s) => LEVEL[l] || (s >= 85 ? "bad" : s >= 60 ? "prob" : s >= 30 ? "warn" : "ok");
+const plainLabel = s => String(s || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+const defang = u => String(u || "").replace(/^https/i, "hxxps").replace(/^http/i, "hxxp").replace(/\./g, "[.]");
+
+/* ============================== 1. THÈME ET LECTURE ============================== */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const dark = t === "dark", b = $("#themeBtn");
+  b.setAttribute("aria-pressed", String(dark));
+  b.title = dark ? "Thème clair" : "Thème sombre";
+  const meta = $('meta[name="theme-color"]'); if (meta) meta.content = dark ? "#12110E" : "#FBFAF7";
+}
+$("#themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+
+function setMode(m) {
+  document.body.dataset.mode = m;
+  $$(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  /* les blocs analyste sont déjà dans le DOM : on ne recharge rien */
+  $$("[data-only]").forEach(n => n.classList.toggle("hidden", n.dataset.only === "analyst" && m !== "analyst"));
+}
+$$(".seg button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+/* ============================== 2. NAVIGATION ============================== */
+const TITLES = { verify: "Ce lien est-il piégé ?", batch: "Analyser un lot" };
+function go(view, focusField = true) {
+  $$(".view").forEach(v => v.classList.toggle("on", v.id === `view-${view}`));
+  $$(".tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.view === view ? "page" : "false"));
+  document.title = `ClairLien — ${TITLES[view]}`;
+  scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  if (focusField) setTimeout(() => $(view === "verify" ? "#urlInput" : "#batchInput").focus(), 60);
+}
+$$(".tabs button").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+$("#brand").addEventListener("click", e => { e.preventDefault(); go("verify"); });
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "m") setMode(document.body.dataset.mode === "user" ? "analyst" : "user");
+  if (e.key === "1") go("verify", false);
+  if (e.key === "2") go("batch", false);
+  if (e.key === "/") { e.preventDefault(); go("verify"); }
+});
+
+/* ============================== 3. API ============================== */
+async function api(path, opts = {}) {
+  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  if (!res.ok) {
+    let m = "";
+    try { const j = await res.json(); m = Array.isArray(j.detail) ? (j.detail[0]?.msg || "") : (j.detail || ""); } catch (_) {}
+    /* les messages de l'API sont rédigés en français ; les erreurs de validation
+       techniques (« List should have at most… ») ne doivent jamais apparaître */
+    const technique = !m || /should|must|expected|None|string|list|value is not|Field required/i.test(m);
+    throw new Error(technique
+      ? "Le service n'a pas pu traiter cette demande. Vérifiez l'adresse et réessayez."
+      : m);
+  }
+  return res.json();
+}
+
+/* ============================== 4. LES QUATRE NIVEAUX ============================== */
+/* Une seule table : le nom, le sens, la phrase d'action. « Probable » et
+   « Zone grise » ne doivent jamais être confondus — ni par le code, ni par
+   l'utilisateur. */
+const NIVEAUX = {
+  bad:  { nom: "Critique",    sens: "le lien est hostile, la décision est prise",
+          tete: "Ne cliquez pas", texte: "Ce lien a de très fortes chances d'être un piège. N'y saisissez ni mot de passe, ni numéro de carte, ni code reçu par SMS." },
+  prob: { nom: "Probable",    sens: "assez de signes pour agir, sans certitude",
+          tete: "Probablement piégé", texte: "Évitez ce lien. Pour accéder au service, tapez vous-même son adresse officielle dans le navigateur." },
+  warn: { nom: "Zone grise",  sens: "des signes qui se contredisent : à vérifier soi-même",
+          tete: "Soyez prudent", texte: "Cette adresse présente des signes inhabituels. Passez plutôt par le site officiel avant de saisir quoi que ce soit." },
+  ok:   { nom: "Légitime",    sens: "rien d'anormal, la forme et la réputation concordent",
+          tete: "Aucun piège détecté", texte: "Rien d'anormal dans cette adresse. Aucun outil n'est infaillible : restez attentif à ce que la page vous demande." }
+};
+const niveau = (lvl, score) => NIVEAUX[levelClass(lvl, score)] || NIVEAUX.warn;
+
+function plainMsg(lvl, cls) {
+  const n = cls ? (NIVEAUX[cls] || NIVEAUX.warn) : niveau(lvl);
+  return [n.tete, n.texte];
+}
+
+/* ============================== 5. CORPS DE LA REQUÊTE ============================== */
+function payload(url) {
+  /* aucune saisie technique : le contexte avancé a été retiré de l'interface */
+  return { url };
+}
+
+/* ============================== 6. CARTE À TRANSMETTRE ============================== */
+let lastResult = null;
+function showCapture(d) {
+  const cls = levelClass(d.verdict_level, d.risk_score_pct);
+  const domain = d.url_anatomy.registrable_domain || d.url_anatomy.hostname;
+  const brute = d.url_anatomy.normalized_url || d.url;
+  const shown = defang(brute);   /* la carte neutralise toujours l'adresse : une capture ne se clique pas */
+  $("#captureBody").innerHTML = `<div class="cap">
+      <div class="cap-top">
+        <div class="cap-meta" style="min-width:0"><b>${esc(d.verdict)} — ${esc(domain)}</b>
+          <div class="mono tiny" style="word-break:break-all;color:var(--mut)">${esc(shown)}</div>
+          <div class="tiny mut" style="margin-top:4px">${esc(new Date().toLocaleString("fr-FR"))}</div></div>
+        <div class="cap-score">${Math.round(d.risk_score_pct)}<span>&nbsp;sur 100</span></div>
+      </div>
+      <p class="cap-note">${esc(cls === "bad"
+        ? "Adresse neutralisée (hxxps et points entre crochets) : personne ne la cliquera par erreur."
+        : "Adresse rappelée telle quelle : rien n'est envoyé nulle part, cette carte reste dans votre navigateur.")}</p>
+    </div>`;
+  $("#capture").classList.remove("hidden");
+  $("#capture").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+}
+function hideCapture() { $("#capture").classList.add("hidden"); }
+$("#captureClose").addEventListener("click", hideCapture);
+$("#captureFrame").addEventListener("click", () => {
+  const cap = $("#capture .cap"); if (!cap) return;
+  cap.classList.toggle("clean");
+  $("#captureFrame").textContent = cap.classList.contains("clean") ? "Afficher le cadre" : "Sans le cadre";
+});
+function copyTo(txt, btn, label) {
+  const done = () => {
+    if (!btn) return;
+    const old = btn.innerHTML; btn.innerHTML = `${icon("i-check", 13)}${label}`; btn.classList.add("ok");
+    setTimeout(() => { btn.innerHTML = old; btn.classList.remove("ok"); }, 1800);
+  };
+  (navigator.clipboard?.writeText(txt) || Promise.reject()).then(done, () => { if (btn) btn.textContent = "Copie impossible"; });
+}
+
+/* ============================== 7. ANALYSE ============================== */
+async function runAnalyze(url) {
+  const out = $("#result"), btn = $("#analyzeBtn");
+  url = (url || $("#urlInput").value || "").trim();
+  if (!url) { $("#urlInput").focus(); return; }
+  hideCapture();
+  $("#urlInput").value = url;
+  btn.disabled = true; btn.innerHTML = `<span class="spin"></span>`;
+  out.setAttribute("aria-busy", "true");
+  out.innerHTML = `<div class="empty"><b>Analyse en cours</b><p>Lecture de l'adresse, calcul des indices, explication du score.</p></div>`;
+  try {
+    const t0 = performance.now();
+    const d = await api("/api/analyze", { method: "POST", body: JSON.stringify(payload(url)) });
+    lastResult = d;
+    $("#apiPill").classList.remove("down"); $("#apiTxt").textContent = `${Math.round(d.latency_ms ?? (performance.now() - t0))} ms`;
+    out.innerHTML = ""; out.appendChild(renderResult(d));
+    out.classList.remove("hi"); void out.offsetWidth; out.classList.add("hi");
+    out.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  } catch (e) {
+    out.innerHTML = `<div class="empty"><b>Analyse impossible</b><p>${esc(e.message)}</p>
+      <button class="btn" id="retry" style="margin-top:12px">Réessayer</button></div>`;
+    $("#retry").addEventListener("click", () => runAnalyze(url));
+  } finally {
+    btn.disabled = false; btn.textContent = "Vérifier";
+    out.setAttribute("aria-busy", "false");
+  }
+}
+
+function renderResult(d) {
+  const cls = levelClass(d.verdict_level, d.risk_score_pct);
+  const score = Math.max(0, Math.min(100, Math.round(d.risk_score_pct)));
+  const anat = d.url_anatomy || {};
+  const full = anat.normalized_url || d.url;
+  const domain = anat.registrable_domain || anat.hostname || "";
+  const wrap = el("div", "reveal");
+  const [pt, px] = plainMsg(d.verdict_level, cls);
+  const thr = Number(d.decision_threshold);
+  const tp = isFinite(thr) && thr > 0 ? (thr <= 1 ? thr * 100 : Math.min(thr, 100)) : null;
+
+  /* ---- le verdict ---- */
+  const v = el("div", `verdict ${cls}`);
+  v.innerHTML = `
+    <div class="v-top">
+      <div style="min-width:0;flex:1">
+        <span class="badge"><i></i><span class="us">${esc(pt)}</span><span class="an">${esc(d.verdict)}</span></span>
+        <div class="v-domain">${esc(domain)}</div>
+        <div class="v-url an">${esc(full)}</div>
+        <p class="v-plain">${esc(px)}</p>
+      </div>
+      <div class="gauge an">
+        <div class="ring" style="--p:${score}" role="img" aria-label="Risque ${score} sur 100">
+          <b>${score}</b><span>risque / 100</span></div>
+        <em>${tp != null ? `seuil de décision à ${fr(thr, 3)}` : ""}</em>
+      </div>
+    </div>
+    <div class="ratio an" role="img" aria-label="Risque ${score} sur 100${tp != null ? `, seuil à ${Math.round(tp)}` : ""}">
+      <span class="ratio-bar"><span class="ratio-fill" style="width:${score}%"></span>${tp != null ? `<span class="ratio-thr" style="left:${Math.min(99.5, tp)}%"></span>` : ""}</span>
+      <em>${tp != null ? `${score >= tp ? "+" : "−"}${Math.abs(Math.round(score - tp))} point${Math.abs(Math.round(score - tp)) > 1 ? "s" : ""} par rapport au seuil` : ""}</em>
+    </div>
+    ${(d.soc_playbook && d.soc_playbook.summary) ? `<div class="advice">${esc(d.soc_playbook.summary)}</div>` : ""}
+    ${(() => {
+      const notes = [];
+      (d.contextual_warnings || []).forEach(w => notes.push(`<div class="note">${icon("i-alert")}<span>${esc(String(w).replace(/^⚠️\s*/, ""))}</span></div>`));
+      if (d.verdict_caveat) notes.push(`<div class="note">${icon("i-info")}<span>${esc(d.verdict_caveat)}</span></div>`);
+      if (!notes.length && d.domain_reputation) notes.push(`<div class="note">${icon("i-info")}<span>Réputation du domaine : <b>${esc(d.domain_reputation)}</b>.</span></div>`);
+      return notes.length ? `<div class="notes">${notes.join("")}</div>` : "";
+    })()}
+    <div class="v-foot">
+      <div class="meta an">
+        <span>Seuil de décision <b>${tp != null ? fr(thr, 3) : "—"}</b></span>
+        <span>Latence <b>${Math.round(d.latency_ms)} ms</b></span>
+      </div>
+      <div class="v-acts">
+        <button class="act" id="copyAct" title="Copier un résumé de cinq lignes">${icon("i-copy", 13)}Copier</button>
+        <button class="act" id="desarmAct" title="Copier l'adresse neutralisée : elle ne sera pas cliquable">${icon("i-shield", 13)}Désarmer</button>
+        <button class="act" id="shareAct" title="Afficher le verdict à transmettre">${icon("i-share", 13)}Partager</button>
+      </div>
+    </div>`;
+  wrap.appendChild(v);
+
+  /* compteur : anneau + chiffre, sauf si les animations sont refusées.
+     La valeur finale est déjà écrite dans le DOM : l'animation ne fait que la
+     rejoindre, donc une image figée au milieu reste juste. */
+  if (!reduced && document.body.dataset.mode === "analyst") {
+    const ring = $(".ring", v), nb = $(".ring b", v), t0 = performance.now();
+    (function tick(t) {
+      const k = Math.min(1, (t - t0) / 850), e = 1 - Math.pow(1 - k, 3);
+      if (k >= 1) return;
+      ring.style.setProperty("--p", (score * e).toFixed(1));
+      nb.textContent = Math.round(score * e);
+      requestAnimationFrame(tick);
+    })(performance.now());
+  }
+
+  /* ---- actions ---- */
+  const summary = [
+    `ClairLien — ${d.verdict}`, `Domaine : ${domain}`,
+    `Risque : ${score}/100${tp != null ? ` (seuil ${fr(thr, 3)})` : ""}`,
+    `Adresse : ${defang(full)}`,
+    d.soc_playbook ? `Conduite à tenir : ${d.soc_playbook.summary}` : ""
+  ].filter(Boolean).join("\n");
+  $("#copyAct", v).addEventListener("click", e => copyTo(summary, e.currentTarget, "Copié"));
+  $("#desarmAct", v).addEventListener("click", e => copyTo(defang(full), e.currentTarget, "Désarmé"));
+  $("#shareAct", v).addEventListener("click", async e => {
+    showCapture(d); copyTo(summary, e.currentTarget, "Copié");
+    const target = new URL(location.href); target.search = "?url=" + encodeURIComponent(full);
+    if (navigator.share) { try { await navigator.share({ title: `ClairLien — ${d.verdict}`, text: summary, url: target.href }); } catch (_) {} }
+  });
+
+  /* ---- 1. raisons, en clair ---- */
+  const whyCard = el("div", "card pane");
+  /* raisons : on choisit dans TOUTES les contributions, pas dans le top 3 —
+     sinon la troisième raison ne peut être qu'une redite des deux premières */
+  const toutes = (d.shap_explanation?.all_features || []).filter(t => t.value !== null && Math.abs(t.shap_log_odds || 0) >= 0.05);
+  const sens = cls === "ok" ? t => (t.shap_log_odds || 0) < 0 : t => (t.shap_log_odds || 0) > 0;
+  const candidats = toutes.filter(sens).sort((a, b) => Math.abs(b.shap_log_odds) - Math.abs(a.shap_log_odds));
+  const famille = t => String(t.family || t.feature || "").split(" ")[0];
+  const vues = new Set(), liste = [];
+  /* Un verdict peut venir d'un garde-fou (marque usurpée, page hébergée) et non
+     du modèle : les contributions du modèle ne sont alors pas la raison, et les
+     afficher ferait lire « nom d'hôte court » sous un verdict d'alerte. On prend
+     les raisons factuelles du garde-fou, calculées côté serveur. */
+  const gardes = (d.shap_explanation?.risk_factors_phishing || [])
+    .filter(t => t.feature === "brand_usurpation" || t.feature === "hosted_platform");
+  const parGarde = cls !== "ok" && gardes.length > 0;
+  if (!parGarde) {
+    /* Le côté factuel vient du serveur (evidence_side) : une contribution peut
+       avoir un poids positif et une valeur rassurante (« chemin court »). Sous
+       « pourquoi cette alerte », on ne cite que le côté qui va dans le sens du
+       verdict annoncé. */
+    const chercheRisque = cls !== "ok";
+    const coherents = candidats.filter(t => t.evidence_side === (chercheRisque ? "risque" : "benin"));
+    /* Aucun repli sur les contributions incohérentes : sous « pourquoi cette
+       alerte », une phrase rassurante ne doit jamais servir de raison. S'il n'y a
+       vraiment rien du côté attendu, la carte dit ce qui manque (voir plus bas). */
+    const retenus = coherents;
+    for (const t of retenus) {
+      /* les deux premiers signes sont cités quoi qu'il arrive ; ensuite on exige
+         une famille différente, sinon trois indices racontent la même histoire */
+      if (vues.has(famille(t)) && liste.length >= 2) continue;
+      vues.add(famille(t)); liste.push(t);
+      if (liste.length === 3) break;
+    }
+  }
+  /* Pas de second bloc « pousse / retient » : il répétait la liste ci-dessus.
+     En zone grise, on ajoute simplement le signe qui contrebalance, marqué comme
+     tel. Une liste, quatre lignes, aucune redite. */
+  const ctr = d.shap_explanation?.contradiction || {};
+  const contre = (cls === "warn")
+    ? (ctr.retient || []).map(x => toutes.find(t => t.feature === x.feature)).filter(Boolean).slice(0, 1)
+    : [];
+  const items = parGarde
+    ? gardes.map(t => ({ t, cote: "pousse" }))
+      .concat(liste.slice(0, 1).map(t => ({ t, cote: "pousse" })))
+    : liste.map(t => ({ t, cote: "pousse" }))
+      .concat(contre.map(t => ({ t, cote: "retient" })));
+  const nv = niveau(d.verdict_level, d.risk_score_pct);
+  const titre = cls === "ok" ? "Ce qui plaide pour ce lien"
+    : cls === "warn" ? "Pourquoi ce n'est pas tranché"
+    : "Pourquoi cette alerte";
+  const sousTitre = parGarde ? String(d.soc_playbook?.summary || "")
+    : cls === "ok" ? "Les signes qui ont le plus pesé, en français."
+    : cls === "warn" ? "Ce qui pèse, et le point qui empêche de conclure."
+    : "Les signes qui ont le plus pesé, en français.";
+  whyCard.innerHTML = `<h2>${titre}<span class="lvl ${esc(cls)}">${esc(nv.nom)}</span></h2>
+    <p class="hint lvlhint">${esc(nv.sens)}.</p>
+    <p class="hint">${sousTitre}</p>` +
+    (items.length
+      ? `<ul class="why">${items.map(({ t, cote }, i) => `<li${cote === "retient" ? ' class="contre"' : ""}>
+          <span class="num">${i + 1}</span><div><b>${esc(plainLabel(t.label_fr))}${cote === "retient" ? ' <span class="tag">retient le verdict</span>' : ""}</b>
+          <p>${esc(t.narrative_fr || "")}</p></div></li>`).join("")}</ul>`
+      : `<p style="margin:0;font-size:14.5px;color:var(--ink2)">Aucun signe inquiétant dans cette adresse.</p>`)
+    /* Cas réel (cihbank.ma) : un score moyen ou élevé sans qu'aucun indice de
+       forme ne dise « risque ». Empiler des mesures rassurantes serait faux, et
+       dire « aucun signe » sous une alerte aussi : on nomme la cause. */
+    + ((cls !== "ok" && !items.some(it => it.cote === "pousse"))
+      ? `<p class="hint" style="margin:${items.length ? "14px" : "0"} 0 6px">Aucun indice de forme ne joue franchement contre ce lien : le doute vient de sa réputation, pas de son écriture.</p>
+         <p style="margin:0;font-size:14.5px;color:var(--ink2)">Le domaine est peu ou pas classé dans les annuaires mondiaux : sa réputation ne peut donc pas être comparée à celle d'un grand site. Un site récent, une petite entreprise ou une adresse piégée se ressemblent sur ce point, et l'analyse ne peut pas les distinguer.</p>`
+      : "");
+  wrap.appendChild(whyCard);
+
+  /* ---- 2. découpage de l'adresse ---- */
+  const segs = anat.segments || [];
+  if (segs.length) {
+    const c = el("div", "card pane");
+    c.innerHTML = `<h2>Où se cache le problème</h2>
+      <p class="hint">Le vrai domaine est <b style="color:var(--ink)">${esc(domain)}</b>. Touchez une partie de l'adresse pour lire ce qu'elle vaut.</p>
+      <div class="segs" role="list">${segs.map((s, i) =>
+        `<span class="seg ${esc(s.risk)}" role="listitem" data-i="${i}" tabindex="0" aria-label="${esc(s.part)} : ${esc(s.value)}">${esc(s.value)}</span>`).join("")}</div>
+      <div class="seg-why" id="segWhy" aria-live="polite"></div>`;
+    wrap.appendChild(c);
+    const show = i => {
+      $$(".seg", c).forEach(x => x.classList.toggle("sel", +x.dataset.i === i));
+      $("#segWhy", c).innerHTML = `<b>${esc(segs[i].part)}</b> — ${esc(segs[i].reason)}`;
+    };
+    $$(".seg", c).forEach(sp => {
+      ["mouseenter", "click", "focus"].forEach(ev => sp.addEventListener(ev, () => show(+sp.dataset.i)));
+    });
+    const rank = { safe: 0, medium: 1, high: 2, critical: 3 };
+    show(segs.reduce((b, s, i) => rank[s.risk] > rank[segs[b].risk] ? i : b, 0));
+  }
+
+  /* ---- 3. où mène le lien ---- */
+  const brand = anat.brand_analysis || {};
+  const chain = el("div", "card pane");
+  const imit = brand.impersonated_brand || brand.typosquatted_brand;
+  const lignes = [
+    ["Adresse complète", full, "", "L'adresse telle qu'elle a été saisie, normalisée."],
+    ["Nom d'hôte", anat.hostname || "", "", "Le nom complet avant le premier chemin."],
+    ["Domaine réel", domain, brand.is_official_brand ? "ok" : (imit ? "bad" : ""),
+      brand.is_official_brand ? "Domain. officiel de la marque.".replace("Domain.", "Domaine") : "C'est ce domaine qui décide de tout : il peut appartenir à n'importe qui."],
+    ["Marque imitée", imit ? imit : "aucune reconnue", imit ? "bad" : "",
+      imit ? "La marque apparaît à gauche du vrai domaine : elle est recopiée, pas possédée." : "Aucune marque connue n'est imitée dans cette adresse."]
+  ];
+  chain.innerHTML = `<h2>Où mène vraiment ce lien</h2>
+    <p class="hint">Ce n'est pas la marque affichée qui compte, mais le domaine qui la termine.</p>
+    <div class="chain">${lignes.map(([k, val, c2, why2]) =>
+      `<div class="ln"><span class="k">${esc(k)}</span><span class="v ${c2}">${esc(val)}</span>
+        ${why2 ? `<span class="why2">${esc(why2)}</span>` : ""}</div>`).join("")}</div>`;
+  wrap.appendChild(chain);
+
+  /* ---- 4. avis des modèles (analyste) ---- */
+  const cons = d.model_consensus || {};
+  const NAMES = { xgboost_pct: ["XGBoost", "arbres boostés, modèle principal"], lightgbm_pct: ["LightGBM", "arbres boostés, second avis"],
+    random_forest_pct: ["Forêt aléatoire", "arbres indépendants, avis de contrôle"], nlp_char_ngram_pct: ["Lecture du texte", "réseau sur les caractères de l'adresse"] };
+  const keys = Object.keys(NAMES).filter(k => cons[k] != null);
+  if (keys.length) {
+    const mc = el("div", "card pane an-flex");
+    mc.innerHTML = `<h2>Avis des modèles</h2><p class="hint">Accord de chaque modèle avec la décision finale.</p>
+      ${keys.map(k => {
+        const x = cons[k], col = x >= 78 ? "var(--red)" : x >= 45 ? "var(--gold)" : "var(--green)";
+        return `<div class="model"><span>${NAMES[k][0]}</span>
+          <span class="bar"><i style="width:${Math.max(2, Math.min(100, x))}%;background:${col}"></i></span>
+          <span class="val">${pctTxt(x)}</span>
+          <span class="role">${NAMES[k][1]}</span></div>`;
+      }).join("")}`;
+    wrap.appendChild(mc);
+  }
+
+  /* ---- 6. familles d'indices (analyste) ---- */
+  const fams = (d.shap_explanation?.family_breakdown || []).filter(f => f.share_pct > 0.05);
+  const famMarque = (d.shap_explanation?.family_breakdown || []).find(f => /marque/i.test(f.family || ""));
+  if (fams.length) {
+    const fc = el("div", "card pane an-flex");
+    fc.innerHTML = `<h2>Ce que le modèle a regardé</h2><p class="hint">Part de chaque famille d'indices dans la décision.</p>
+      <div class="fams">${fams.map(f =>
+        `<div class="fam"><span class="nm"><span>${esc(f.family)}</span><b>${pctTxt(f.share_pct)}</b></span>
+          <span class="bar"><i style="width:${Math.min(100, f.share_pct)}%"></i></span></div>`).join("")}</div>`;
+    wrap.appendChild(fc);
+  }
+
+  /* ---- 7. ce qu'il faut faire ---- */
+  const acts = (d.soc_playbook?.actions || []).slice(0, 4);
+  if (acts.length) {
+    const ac = el("div", "card pane");
+    ac.innerHTML = `<h2>Ce qu'il faut faire</h2><p class="hint">Par ordre d'urgence.</p>
+      <ul class="acts">${acts.map(a => `<li><span>${esc(a)}</span></li>`).join("")}</ul>
+      ${(d.soc_playbook?.actions_expert || []).length ? `<details class="more an-flex"><summary>Version analyste <span>actions pour une équipe sécurité</span></summary>
+        <ul class="acts" style="margin-top:12px">${d.soc_playbook.actions_expert.map(a => `<li><span>${esc(a)}</span></li>`).join("")}</ul></details>` : ""}`;
+    wrap.appendChild(ac);
+  }
+
+  /* ---- 8. un seul replié technique : signatures, familles, réponse brute ---- */
+  const sig = d.attack_signatures || [];
+  const famsB = (d.shap_explanation?.family_breakdown || []).filter(f => f.share_pct > 0.05);
+  if (sig.length || famsB.length) {
+    const det = el("details", "card pane an-flex");
+    det.style.marginTop = "16px";
+    det.innerHTML = `<summary style="cursor:pointer;font-weight:600;font-size:14px;list-style:none">Détail technique
+        <span class="mut tiny" style="font-weight:400">signatures reconnues, poids des familles, réponse brute</span></summary>
+      ${sig.length ? `<table class="tbl" style="margin-top:14px"><tbody>${sig.map(x =>
+        `<tr><td style="width:150px"><span class="code">${esc(x.code)}</span></td>
+             <td><b>${esc(x.title)}</b><div class="mut tiny" style="margin-top:2px">${esc(x.description)}</div></td></tr>`).join("")}</tbody></table>` : ""}
+      ${famsB.length ? `<p class="tiny mut" style="margin-top:14px">${famsB.map(f => `${esc(f.family)} <b>${pctTxt(f.share_pct)}</b>`).join(" · ")}</p>` : ""}
+      <p class="tiny mut" style="margin:14px 0 6px">Réponse complète du serveur, sans retouche :</p>
+      <pre class="json">${esc(JSON.stringify(d, null, 2))}</pre>`;
+    wrap.appendChild(det);
+  }
+
+  return wrap;
+}
+
+$("#analyzeBtn").addEventListener("click", () => runAnalyze());
+$("#urlInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") runAnalyze();
+  if (e.key === "Escape") e.currentTarget.blur();
+});
+
+/* ============================== 8. LOT ============================== */
+const looksLikeAddress = v => /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|\?|#|:|$)/i.test(v) || /^\d{1,3}(\.\d{1,3}){3}/.test(v);
+const batchUrls = () => {
+  const brut = $("#batchInput").value;
+  const trouve = brut.match(/\b(?:hxxps?|https?):\/\/[^\s<>"')]+|\bwww\.[^\s<>"')]+/gi) || [];
+  /* une adresse par ligne sans http:// doit compter aussi : on complète le schéma */
+  const sansSchema = brut.split(/[\n\r]+/).map(x => x.trim().replace(/^[-•*\s]+/, ""))
+    .filter(x => x && !/\s/.test(x) && !/^h?ttps?:/i.test(x) && looksLikeAddress(x))
+    .map(x => "https://" + x.replace(/^\.\//, ""));
+  const clean = [...trouve, ...sansSchema]
+    .map(u => u.replace(/[.,;:!?»)\]]+$/, "").replace(/\[\.\]/g, ".")
+      .replace(/^hxxps/i, "https").replace(/^hxxp/i, "http"))
+    .filter(u => {
+      /* le vrai hôte est ce qui suit le dernier « @ » (astuce courante du phishing) */
+      const autorite = (u.split("/")[2] || "");
+      const hote = autorite.split("@").pop().split(":")[0];
+      return /^[a-z0-9.-]+$/i.test(hote) &&
+        (/\.[a-z]{2,}$/i.test(hote) || /^\d{1,3}(\.\d{1,3}){3}$/.test(hote) || hote === "localhost");
+    });
+  return [...new Set(clean)];
+};
+function updateCount() {
+  const n = batchUrls().length;
+  const lignes = $("#batchInput").value.split(/[\n\r]+/).map(x => x.trim()).filter(Boolean);
+  const ignorees = Math.max(0, lignes.length - n);
+  $("#batchCount").textContent = `${n} adresse${n > 1 ? "s" : ""}`
+    + (n === 0 && lignes.length ? " — aucune adresse reconnue" : "")
+    + (ignorees ? ` · ${ignorees} ligne${ignorees > 1 ? "s" : ""} ignorée${ignorees > 1 ? "s" : ""}` : "");
+}
+$("#batchInput").addEventListener("input", updateCount);
+$("#batchMail").addEventListener("click", () => {
+  const box = $("#batchInput"), links = batchUrls();
+  if (!links.length) { box.focus(); $("#batchCount").textContent = "aucun lien trouvé dans ce texte"; setTimeout(updateCount, 2600); return; }
+  box.value = links.join("\n"); updateCount(); box.setSelectionRange(0, 0); box.scrollTop = 0;
+});
+$("#batchClear").addEventListener("click", () => {
+  $("#batchInput").value = ""; $("#batchResult").innerHTML = "";
+  $("#csvBtn").classList.add("hidden");
+  $("#csvStatus").classList.add("hidden"); $("#csvOnly").classList.add("hidden");
+  $("#csvOnly").style.display = "none";
+  $$("#batchSummary b").forEach(b => b.textContent = "0");
+ $("#batchTotal").textContent = "Aucune analyse pour l'instant.";
+  updateCount();
+});
+$("#batchBtn").addEventListener("click", async () => {
+  const urls = batchUrls();
+  /* la borne de 100 est une règle du service : on l'annonce en français, et on
+     propose la suite, au lieu de laisser remonter l'erreur du serveur */
+  if (urls.length > 100) {
+    $("#batchResult").innerHTML = `<div class="empty"><b>${urls.length} adresses, c'est trop pour une fois</b>
+      <p>Le service en traite cent au maximum par requête. Collez les cent premières, analysez-les, puis les suivantes.</p>
+      <button class="btn" id="batchCut" style="margin-top:12px">Ne garder que les cent premières</button></div>`;
+    $("#batchCut").addEventListener("click", () => {
+      $("#batchInput").value = urls.slice(0, 100).join("\n");
+      updateCount();
+      $("#batchBtn").click();
+    });
+    return;
+  }
+  if (!urls.length) {
+    $("#batchInput").focus();
+    $("#batchResult").innerHTML = `<div class="empty"><b>Aucune adresse reconnue</b>
+      <p>Le texte collé ne contient pas d'adresse analysable. Une adresse ressemble à <span class="mono">exemple.com/page</span> ou <span class="mono">https://exemple.com/page</span>.</p></div>`;
+    return;
+  }
+  const btn = $("#batchBtn"); btn.disabled = true; btn.innerHTML = `<span class="spin" style="border-color:rgba(255,255,255,.35);border-top-color:#fff"></span>`;
+  const box = $("#batchResult"); box.setAttribute("aria-busy", "true");
+  box.innerHTML = `<div class="empty"><b>Analyse en cours</b><p>${urls.length} adresse${urls.length > 1 ? "s" : ""}.</p></div>`;
+  try { renderBatch(await api("/api/batch", { method: "POST", body: JSON.stringify({ urls }) })); }
+  catch (e) { box.innerHTML = `<div class="empty"><b>Analyse impossible</b><p>${esc(e.message)}</p></div>`; }
+  finally { btn.disabled = false; btn.textContent = "Analyser"; box.setAttribute("aria-busy", "false"); }
+});
+
+let lastBatch = null, filterLevel = "all";
+function renderBatch(d) {
+  lastBatch = d; filterLevel = "all";
+  const s = d.summary, skipped = (s.duplicates_skipped || 0) + (s.invalid_skipped || 0);
+  $("#batchTotal").textContent = `${s.total} adresse${s.total > 1 ? "s" : ""} en ${Math.round(s.total_latency_ms)} ms`
+    + (skipped ? ` · ${skipped} écartée${skipped > 1 ? "s" : ""}` : "");
+  const vals = [s.critical_phishing, s.probable_phishing, s.suspect_gray_zone, s.legitimate];
+  $$("#batchSummary b").forEach((b, i) => b.textContent = vals[i]);
+  $$("#batchSummary li").forEach(li => li.setAttribute("aria-pressed", "false"));
+  const cols = ["var(--red)", "var(--blue)", "var(--gold)", "var(--green)"];
+  $("#csvOnly").classList.remove("hidden"); $("#csvOnly").style.display = "flex";
+  $("#csvCritiques").checked = false;
+  $("#csvBtn").classList.remove("hidden");
+  preparerExport();
+
+  const ordered = [...d.items].sort((a, b) => b.risk_score_pct - a.risk_score_pct);
+  const rows = ordered.map(it => {
+    const cl = levelClass(it.verdict_level, it.risk_score_pct);
+    /* quatre niveaux, quatre étiquettes : « probable » (bleu) et « zone grise »
+       (doré) ne partagent plus la même classe */
+    const lvl = { bad: "bad", prob: "warn", warn: "mid", ok: "ok" }[cl] || "mid";
+    const col = lvl === "bad" ? "var(--red)" : lvl === "warn" ? "var(--blue)" : lvl === "mid" ? "var(--gold)" : "var(--green)";
+    const word = lvl === "bad" ? "À éviter" : lvl === "warn" ? "Probable" : lvl === "mid" ? "Zone grise" : "Sans danger apparent";
+    return `<tr class="rowlink" data-l="${lvl}" tabindex="0" data-u="${esc(it.url)}" title="Ouvrir l'analyse détaillée">
+      <td><div class="who">${esc(it.url)}</div>
+        <div class="sub2">${esc(String(it.primary_signature || "—").replace(/\s*\([^)]*\)\s*$/, ""))}${it.top_shap_feature ? ` · indice décisif : ${esc(plainLabel(it.top_shap_feature))}` : ""}</div></td>
+      <td class="num" style="color:${col}">${Math.round(it.risk_score_pct)}</td>
+      <td style="width:150px"><span class="tag ${lvl}"><i></i><span class="us">${esc(word)}</span><span class="an">${esc(it.verdict)}</span></span></td></tr>`;
+  }).join("");
+
+  $("#batchResult").innerHTML = `<div class="card" style="padding:16px">
+      <div class="toolbar">
+        <input id="batchSearch" type="search" placeholder="Filtrer par domaine, adresse ou mot-clé" aria-label="Filtrer les résultats">
+        <button class="chip on" data-f="all">Tout</button>
+        <button class="chip" data-f="bad">Critiques</button>
+        <button class="chip" data-f="warn">Probables</button>
+        <button class="chip" data-f="mid">Zone grise</button>
+        <button class="chip" data-f="ok">Légitimes</button>
+      </div>
+      <p class="hint" id="batchShown" style="margin:0 0 10px">${ordered.length} adresse${ordered.length > 1 ? "s" : ""}, du plus risqué au plus sain</p>
+      <div class="tablewrap"><table class="lot">
+        <thead><tr><th>Adresse</th><th class="num">Risque</th><th>Verdict</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>
+      <p class="hint" style="margin:12px 0 0">Cliquez sur une ligne pour voir l'analyse détaillée.</p>
+    </div>`;
+
+  const rowsEl = $$("#batchResult tbody tr");
+  const applyFilter = () => {
+    const q = ($("#batchSearch").value || "").trim().toLowerCase();
+    let shown = 0;
+    rowsEl.forEach(r => {
+      const vis = (filterLevel === "all" || r.dataset.l === filterLevel) && (!q || r.textContent.toLowerCase().includes(q));
+      r.classList.toggle("hidden", !vis); if (vis) shown++;
+    });
+    $("#batchShown").textContent = shown === rowsEl.length
+      ? `${rowsEl.length} adresse${rowsEl.length > 1 ? "s" : ""}, du plus risqué au plus sain`
+      : `${shown} sur ${rowsEl.length} affichée${shown > 1 ? "s" : ""}`;
+    $$("#batchSummary li").forEach(li => li.setAttribute("aria-pressed", String(filterLevel !== "all" && li.dataset.f === filterLevel)));
+  };
+  if (!window.__batchBound) {
+    /* les écouteurs sont posés une fois pour toutes sur le conteneur */
+    window.__batchBound = true;
+  }
+  $("#batchSearch").addEventListener("input", applyFilter);
+  $$("#batchResult .chip").forEach(b => b.addEventListener("click", () => {
+    filterLevel = b.dataset.f;
+    $$("#batchResult .chip").forEach(x => x.classList.toggle("on", x === b));
+    applyFilter();
+  }));
+  /* la répartition est un élément fixe de la page : son écouteur est posé une
+     seule fois au démarrage (voir plus bas), sinon les clics s'annulent. */
+  window.__applyFilter = applyFilter;
+  rowsEl.forEach(r => {
+    const open = () => check(r.dataset.u);
+    r.addEventListener("click", open);
+    r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  });
+}
+
+/* filtres par niveau : un seul écouteur pour la répartition (élément fixe) */
+function choisirNiveau(f) {
+  filterLevel = filterLevel === f ? "all" : f;
+  $$("#batchResult .chip").forEach(x => x.classList.toggle("on", x.dataset.f === filterLevel));
+  $$("#batchSummary li").forEach(l => l.setAttribute("aria-pressed", String(l.dataset.f === filterLevel)));
+  if (window.__applyFilter) window.__applyFilter();
+}
+$("#batchSummary").addEventListener("click", e => {
+  const li = e.target.closest("li[data-f]");
+  if (li) choisirNiveau(li.dataset.f);
+});
+$("#batchSummary").addEventListener("keydown", e => {
+  const li = e.target.closest("li[data-f]");
+  if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choisirNiveau(li.dataset.f); }
+});
+
+function check(u) { go("verify"); $("#urlInput").value = u; runAnalyze(u); }
+
+let csvUrl = null;
+function csvTexte(items) {
+  const head = ["url", "hostname", "domain", "risque", "verdict", "signature", "indice_principal"];
+  return [head.join(",")].concat(items.map(i => [i.url, i.hostname, i.registrable_domain, i.risk_score_pct, i.verdict, i.primary_signature, i.top_shap_feature]
+    .map(x => `"${String(x ?? "").replace(/"/g, '""')}"`).join(","))).join("\n");
+}
+/* Prépare le ou les fichiers et laisse le bouton pointer sur l'un d'eux : le clic
+   n'a plus rien à construire, donc le navigateur ne le bloque pas comme une
+   action différée. Un seul chemin d'export : le téléchargement. */
+function preparerExport() {
+  if (!lastBatch) return;
+  const tous = [...lastBatch.items].sort((a, b) => b.risk_score_pct - a.risk_score_pct);
+  const critiques = tous.filter(i => levelClass(i.verdict_level, i.risk_score_pct) === "bad");
+  const fabrique = items => URL.createObjectURL(
+    new Blob(["\ufeff" + csvTexte(items)], { type: "text/csv;charset=utf-8" }));
+  if (csvUrl) URL.revokeObjectURL(csvUrl);
+  if (csvUrlCrit) URL.revokeObjectURL(csvUrlCrit);
+  csvUrl = fabrique(tous);
+  csvUrlCrit = critiques.length ? fabrique(critiques) : null;
+  const btn = $("#csvBtn"), seules = $("#csvCritiques").checked && critiques.length > 0;
+  btn.href = (seules ? csvUrlCrit : csvUrl) || "#";
+  btn.download = seules ? "clairlien-lot-critiques.csv" : "clairlien-lot.csv";
+  const n = seules ? critiques.length : tous.length;
+  $("#csvStatus").classList.remove("hidden");
+  $("#csvStatus").textContent = critiques.length
+    ? `${n} ligne${n > 1 ? "s" : ""} dans le fichier ${btn.download}.`
+    : `Aucun cas critique dans ce lot : le fichier ${btn.download} contient les ${n} lignes.`;
+}
+let csvUrlCrit = null;
+$("#csvCritiques").addEventListener("change", () => { if (lastBatch) preparerExport(); });
+
+/* ============================== 9. CAS DE TEST PAR NIVEAU ============================== */
+/* Un lien réel par niveau, avec le score mesuré sur cette machine. Ces scores sont
+   ceux que l'API renvoie : ils sont revérifiés par docs/tests/cas_de_test.md. */
+const CASES = [
+  ["Critique", "var(--red)", "https://paypal.com.secure-verify-account.xyz/login/index.php?session=849201"],
+  ["Probable", "var(--blue)", "https://www.annuaire-artisans.ma/fiche/12345"],
+  ["Zone grise", "var(--gold)", "https://www.cihbank.ma/mon-espace/login.php?session=1234"],
+  ["Légitime", "var(--green)", "https://www.impots.gouv.fr/accueil"]
+];
+/* échelle de risque : un lien par dizaine, scores relevés sur le modèle livré */
+const SCALE = [
+  [0,   "https://docs.python.org/"],
+  [10,  "https://www.credit-agricole.fr/connexion"],
+  [20,  "https://www.societegenerale.fr"],
+  [30,  "https://www.cihbank.ma"],
+  [40,  "https://www.bmcebank.ma/login"],
+  [50,  "https://www.2m.ma/"],
+  [60,  "https://www.OCPgroup.ma/"],
+  [70,  "https://www.banquepopulaire.fr"],
+  [80,  "https://www.royalmansour.ma/connexion"],
+  [90,  "https://www.medi1.com"],
+  [100, "https://paypal.com.secure-verify-account.xyz/login/index.php?session=849201"]
+];
+const couleurNiveau = s => s >= 78 ? "var(--red)" : s >= 60 ? "var(--blue)" : s >= 30 ? "var(--gold)" : "var(--green)";
+$("#cases").insertAdjacentHTML("beforeend", CASES.map(([name, col, u]) =>
+  `<button class="case" data-u="${esc(u)}" title="${esc(u)}"><i style="background:${col}"></i>${esc(name)}<span>${esc(u.replace(/^https?:\/\//, "").slice(0, 26))}</span></button>`).join(""));
+$("#scale").insertAdjacentHTML("beforeend",
+  `<span class="cases-lbl">Un lien par dizaine de risque, score mesuré</span>` +
+  SCALE.map(([palier, u]) =>
+    `<button class="case" data-u="${esc(u)}" title="${esc(u)}"><i style="background:${couleurNiveau(palier)}"></i><b>${palier} %</b><span>${esc(u.replace(/^https?:\/\//, "").slice(0, 24))}</span></button>`).join(""));
+$$("#casesBox .case").forEach(b => b.addEventListener("click", () => check(b.dataset.u)));
+
+/* ============================== 9. DÉMARRAGE ============================== */
+
+(async function boot() {
+  try { await api("/api/presets"); }
+  catch (_) { $("#apiPill").classList.add("down"); $("#apiTxt").textContent = "API injoignable"; }
+  updateCount();
+  const shared = new URLSearchParams(location.search).get("url");
+  if (shared) { $("#urlInput").value = shared; runAnalyze(shared); }
+  else setTimeout(() => $("#urlInput").focus(), 140);
+})();
+</script>
+</body>
+</html>

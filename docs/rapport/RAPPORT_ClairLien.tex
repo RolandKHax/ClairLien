@@ -1,0 +1,1350 @@
+% ============================================================================
+%  ClairLien --- Rapport de projet de fin de module
+%  Détection de liens piégés (phishing) avec explications
+%  ENSA Béni Mellal --- Filière IA & Cybersécurité --- 2026-2027
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- typographie
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{microtype}
+\usepackage[top=2.1cm,bottom=1.9cm,left=1.6cm,right=1.6cm,headheight=25pt]{geometry}
+\usepackage{parskip}
+\usepackage{emptypage}
+
+% ---------------------------------------------------------------- couleurs
+\usepackage[table,dvipsnames]{xcolor}
+\definecolor{bpri}{HTML}{0B1320}
+\definecolor{bsec}{HTML}{1E3553}
+\definecolor{bacc}{HTML}{2E6F9F}
+\definecolor{bbg}{HTML}{EEF5FB}
+\definecolor{bborder}{HTML}{A9C7DB}
+\definecolor{bmuted}{HTML}{5F7085}
+\definecolor{browalt}{HTML}{F5F8FB}
+\definecolor{bgreen}{HTML}{0E9F6E}
+\definecolor{bred}{HTML}{C33C3C}
+\definecolor{bamber}{HTML}{B4740B}
+
+% ---------------------------------------------------------------- graphiques
+\usepackage{graphicx}
+\graphicspath{{logos/}{figures/}}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=bsec},textfont=small,
+  justification=raggedright,singlelinecheck=false,skip=6pt}
+
+% ---------------------------------------------------------------- tableaux
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcommand{\thd}[1]{\textcolor{white}{\textbf{\small #1}}}
+
+% ---------------------------------------------------------------- encadrés
+\usepackage[most]{tcolorbox}
+\newtcolorbox{obsbox}[1][]{enhanced,breakable,colback=bbg,colframe=bacc!55,
+  boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=7pt,bottom=7pt,
+  title={\small\textbf{#1}},coltitle=white,colbacktitle=bsec,
+  fonttitle=\small,attach boxed title to top left={xshift=6pt,yshift=-2.8mm},
+  boxed title style={arc=1pt,boxrule=0pt},top=3mm}
+\newtcolorbox{keybox}[1][]{enhanced,breakable,colback=white,colframe=bborder,
+  boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=7pt,bottom=7pt,
+  title={\small\textbf{#1}},coltitle=bsec,colbacktitle=white,
+  attach boxed title to top left={xshift=6pt,yshift=-2.8mm},
+  boxed title style={arc=1pt,boxrule=0pt},top=3mm}
+\newtcolorbox{warnbox}[1][]{enhanced,breakable,colback=bamber!6,colframe=bamber!55,
+  boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=3mm,title={\small\textbf{#1}},
+  coltitle=bamber!90!black,colbacktitle=white,
+  attach boxed title to top left={xshift=6pt,yshift=-2.8mm},
+  boxed title style={arc=1pt,boxrule=0pt}}
+
+% ---------------------------------------------------------------- code
+\usepackage{listings}
+\lstdefinestyle{bcode}{basicstyle=\ttfamily\scriptsize,backgroundcolor=\color{bpri!4},
+  keywordstyle=\color{bacc}\bfseries,commentstyle=\color{bmuted}\itshape,
+  stringstyle=\color{bgreen!70!black},numbers=left,numberstyle=\tiny\color{bmuted},
+  numbersep=8pt,frame=none,breaklines=true,showstringspaces=false,
+  tabsize=2,columns=fullflexible,upquote=true,aboveskip=6pt,belowskip=4pt}
+\lstset{style=bcode}
+
+% ---------------------------------------------------------------- en-têtes
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{bmuted}ClairLien, vérification d'URL expliquée}
+\fancyhead[R]{\footnotesize\color{bmuted}ENSA Béni Mellal}
+% le total renvoyé par lastpage dépendait du nombre de pages de la table des
+% matières au premier passage (!) : on affiche le numéro seul, exact par construction
+\fancyfoot[C]{\footnotesize\color{bmuted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{bborder}\leaders\hrule height \headrulewidth\hfill}}
+
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{bpri}}{\thesection}{0.6em}{}
+  [\vspace{2pt}{\color{bacc}\titlerule[0.7pt]}]
+\titleformat{\subsection}{\normalsize\bfseries\color{bsec}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.1em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.3em,itemsep=3pt,topsep=3pt,parsep=0pt}
+
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={ClairLien, détection de liens piégés avec explications},
+  pdfauthor={ENSA Béni Mellal},pdfsubject={Projet de fin de module},
+  colorlinks=true,linkcolor=bacc,urlcolor=bacc,citecolor=bacc}
+
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\small\bfseries}
+\renewcommand{\cftsecpagefont}{\small\bfseries}
+\renewcommand{\cftsubsecfont}{\small}
+\renewcommand{\cftsecleader}{\color{bborder}\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0.5pt}
+\renewcommand{\cftsecafterpnum}{\hspace{10pt}}
+
+% commandes maison -----------------------------------------------------------
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\term}[1]{\textbf{\color{bsec}#1}}
+\newcommand{\figref}[1]{figure~\ref{#1}}
+\newenvironment{figframe}{\begin{figure}[!htbp]\centering
+  \setlength{\fboxsep}{3pt}\setlength{\fboxrule}{0.4pt}}{\end{figure}}
+
+% ============================================================================
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+
+\begin{document}
+
+% ============================== PAGE DE GARDE ===============================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{minipage}[c]{0.42\textwidth}
+  \IfFileExists{logos/ensabm.png}{\includegraphics[width=\linewidth]{logos/ensabm.png}}{%
+    \textbf{\large ENSA Béni Mellal}\\ Université Sultan Moulay Slimane}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\textwidth}
+  \raggedleft\small\color{bsec}
+  Filière Intelligence Artificielle \& Cybersécurité\\[2pt]
+  Projet de Fin de Module\\[2pt]
+  Année Universitaire 2026--2027
+\end{minipage}
+
+\vfill
+\begin{center}
+  \IfFileExists{logos/clairlien.png}{\includegraphics[width=0.36\textwidth]{logos/clairlien.png}}{}\\[18pt]
+  {\color{bmuted}\footnotesize\bfseries RAPPORT DE PROJET}\\[10pt]
+  {\fontsize{34}{38}\selectfont\bfseries\color{bpri}ClairLien}\\[6pt]
+  {\large\color{bsec}Vérifiez un lien. Comprenez pourquoi.}\\[14pt]
+  {\color{bacc}\rule{0.22\textwidth}{1pt}}\\[14pt]
+  \begin{minipage}{0.74\textwidth}\centering\normalsize\color{bsec}
+    Détection de liens piégés par apprentissage automatique,\\
+    avec explication en français de chaque décision
+  \end{minipage}
+\end{center}
+
+\vfill
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{2.6cm}}c@{}}
+  {\color{bmuted}\footnotesize\bfseries RÉALISÉ PAR} &
+  {\color{bmuted}\footnotesize\bfseries ENCADRÉ PAR}\\[6pt]
+  \begin{tabular}{@{}c@{}}
+    \small KPADENOU Kossi Roland\\ \small Filière IA \& Cybersécurité
+  \end{tabular} &
+  \begin{tabular}{@{}c@{}}
+    \small Pr.\ Abdelhadi Zineddine\\ \small ENSA Béni Mellal
+  \end{tabular}
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+  {\color{bmuted}\footnotesize 11 décembre 2026}
+\end{center}
+\end{titlepage}
+
+% ============================== TABLE DES MATIÈRES ==========================
+\clearpage
+\begingroup
+\pagestyle{empty}
+\titleformat{\section}{\large\bfseries\color{bpri}}{}{0pt}{}
+\tableofcontents
+\clearpage
+\endgroup
+
+% ============================== 1. INTRODUCTION =============================
+\section{Introduction}
+
+Un lien ressemble à tous les autres liens. C'est précisément ce qui le rend
+dangereux. Une adresse comme \code{paypal.com.secure-verify-account.xyz} contient
+le nom d'une banque, affiche le cadenas du protocole HTTPS et ouvre une page
+identique à celle de l'établissement ; elle appartient pourtant à un inconnu,
+enregistrée depuis quelques jours, sur une extension bon marché. L'utilisateur
+n'a aucun moyen visuel de faire la différence. Les chiffres du secteur le
+confirment : le hameçonnage reste la première porte d'entrée des intrusions,
+et plus des deux tiers des sites piégés actuels possèdent un certificat TLS
+valide.
+
+Les navigateurs et les passerelles de sécurité savent détecter une partie de ces
+liens, mais ils rendent un verdict binaire. L'utilisateur lit \og site dangereux\fg 
+sans savoir ce qui a déclenché l'alerte, et l'analyste qui reçoit un signalement
+n'a aucun élément à opposer à son correspondant. Cette opacité a un coût : les
+faux positifs sont contestés sans preuve, les vrais positifs sont ignorés par
+lassitude, et le lien entre l'outil et la décision humaine se perd.
+
+ClairLien part de ce constat. L'application analyse une adresse en une fraction
+de seconde, prononce un verdict, puis explique ce verdict en français courant :
+quel indice a pesé, de combien, et ce que cela signifie concrètement. Elle
+s'adresse à deux publics qui n'ont pas les mêmes besoins : la personne qui vient
+de recevoir un courriel suspect et veut savoir si elle peut cliquer, et
+l'analyste qui doit justifier un blocage auprès de sa direction.
+
+\subsection*{Ce que le projet démontre}
+
+Le travail couvre quatre chaînes complètes :
+
+\begin{itemize}
+  \item \textbf{Un corpus de 94\,627 liens} construit à partir de sources
+        publiques, dont 22\,753 adresses de phishing réellement observées et
+        40\,823 adresses légitimes collectées sur 1\,900 sites réels. Le
+        découpage est fait par nom de domaine, sans qu'un site puisse se
+        retrouver à la fois dans l'apprentissage et dans l'évaluation.
+  \item \textbf{Un modèle hybride} qui combine un arbre de décision boosté sur
+        47 indices et une lecture lexicale du texte de l'URL, réunis par un
+        étage de calibration. Sur 1\,000 liens jamais vus, il atteint
+        99,5\,\% de F1 avec aucune fausse alerte.
+  \item \textbf{Un contrôle hors corpus} : sur 115 liens légitimes d'usage
+        courant, jamais vus à l'entraînement, 2 sont signalés à tort (1,7\,\%).
+  \item \textbf{La mesure honnête est plus basse} : sur 1\,000 liens piégés de
+        PhishTank, jamais vus, le service en détecte 51\,\% ; le reste est
+        annoncé \og{}à vérifier\fg{} ou manqué (section 5.8).
+        Cette mesure indépendante est celle qui compte en usage réel.
+  \item \textbf{Trois niveaux d'explication} : attribution mathématique exacte
+        de chaque indice, découpage coloré de l'URL, et lecture en langage clair
+        avec les actions à mener.
+  \item \textbf{Une application web} de trois écrans et une API, sans dépendance
+        externe ni bibliothèque tierce.
+\end{itemize}
+
+\subsection*{Comment lire ce rapport}
+
+Les sections~2 et~3 posent le problème et les choix de conception. La section~4
+décrit les 47 indices observés. La section~5 présente le corpus et la méthode
+d'apprentissage, avec les résultats mesurés et leurs limites. La section~6
+détaille l'explicabilité, la section~7 l'application et son interface. Les
+sections~8 à~10 traitent de la sécurité, de la validation et des perspectives.
+
+\begin{obsbox}[Position du projet]
+ClairLien n'a pas vocation à remplacer une passerelle de sécurité d'entreprise.
+C'est un outil d'analyse et de pédagogie, conçu pour rendre une décision
+technique compréhensible par celui qui la subit. Cette ambition borne aussi ses
+moyens : le modèle travaille sur l'adresse seule, sans ouvrir la page, ce qui le
+rend sûr à exécuter et rapide, mais le prive du contenu visuel des sites piégés.
+\end{obsbox}
+
+% ============================== 2. CONTEXTE ==================================
+\section{Contexte et problématique}
+
+\subsection{Le hameçonnage par lien}
+
+Une campagne de hameçonnage se résume rarement à un courriel mal écrit. Les kits
+actuels copient à l'identique l'interface d'une banque, d'un service de
+livraison ou d'une administration, hébergent la copie sur un domaine enregistré
+la veille, ajoutent un certificat gratuit et envoient le lien à quelques
+centaines de destinataires. La page reste en ligne quelques heures, le temps de
+collecter les identifiants, puis disparaît.
+
+Trois évolutions compliquent la détection. D'abord l'\term{usage du HTTPS} : un
+cadenas ne prouve rien d'autre que le chiffrement du canal, or il reste lu par le
+public comme un gage de sérieux. Ensuite l'\term{hébergement sur des plateformes
+gratuites} : les pages sont posées sur des services de développement ou de
+tunnel qui bénéficient d'une bonne réputation. Enfin l'\term{usurpation
+orthographique} : remplacer un \code{l} par un \code{1}, ajouter un tiret,
+glisser un caractère cyrillique dans un nom de domaine.
+
+\subsection{Ce que l'on peut observer sans ouvrir la page}
+
+Ouvrir une page suspecte depuis un poste d'analyse expose à une exécution de
+code et à une fuite d'adresse. Le projet fait donc le choix de ne jamais
+télécharger le contenu. Cette contrainte, assumée, laisse néanmoins beaucoup à
+observer dans la chaîne de caractères elle-même :
+
+\begin{itemize}
+  \item la \term{forme} du texte : longueur, entropie, densité de chiffres,
+        proportion de caractères spéciaux ;
+  \item la \term{structure} : profondeur des sous-domaines, port non standard,
+        présence d'arobase, adresse IP nue ;
+  \item les \term{ruses} : nom de marque placé en sous-domaine, distance
+        d'édition avec un domaine connu, Punycode, extension à risque,
+        tunnel ou hébergeur gratuit ;
+  \item la \term{réputation} : appartenance au classement mondial des domaines
+        les plus consultés ;
+  \item le \term{comportement} du site, lorsque l'analyseur fournit une
+        inspection réseau : redirections, formulaire externe, code obfusqué.
+\end{itemize}
+
+\subsection{La question posée}
+
+Le projet répond à une question précise, formulée du point de vue de
+l'utilisateur : \emph{ce lien est-il piégé, et qu'est-ce qui doit m'alerter ?}
+La seconde partie de la phrase est aussi importante que la première. Un score
+de risque sans justification ne permet pas de décider ; une explication sans
+score ne permet pas d'automatiser. ClairLien produit les deux.
+
+% ============================== 3. ARCHITECTURE =============================
+\section{Architecture de la solution}
+
+\subsection{Vue d'ensemble}
+
+La chaîne comporte quatre étages, du plus concret au plus abstrait. Chaque étage
+peut être exécuté et testé séparément, ce qui facilite la mise au point et la
+vérification.
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=7mm,
+  blk/.style={draw=bborder,fill=white,rounded corners=2pt,minimum width=3.1cm,
+    minimum height=1.45cm,align=center,font=\footnotesize,inner sep=4pt},
+  inp/.style={blk,fill=bbg,draw=bacc!60},
+  art/.style={blk,fill=bpri,text=white,draw=bpri},
+  arr/.style={-{Stealth[length=2mm]},draw=bacc,thick}]
+
+\node[inp] (url) {\textbf{Adresse}\\[2pt]saisie ou fichier CSV};
+\node[blk,right=of url] (ext) {\textbf{Extraction}\\[2pt]47 indices\\+ anatomie};
+\node[blk,right=of ext] (mod) {\textbf{Modèles}\\[2pt]arbre + lecture\\du texte};
+\node[blk,right=of mod] (cal) {\textbf{Calibration}\\[2pt]score 0--100\\et seuil};
+\node[art,below=11mm of cal] (exp) {\textbf{Explication}\\[2pt]SHAP, découpage,\\lecture claire};
+\node[art,left=of exp] (api) {\textbf{API}\\[2pt]\code{/api/analyze}\\\code{/api/batch}};
+
+\draw[arr] (url) -- (ext);
+\draw[arr] (ext) -- (mod);
+\draw[arr] (mod) -- (cal);
+\draw[arr] (cal) -- (exp);
+\draw[arr] (ext.south) |- ++(0,-6mm) -| (api.north);
+\draw[arr] (exp) -- (api);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Deux modes de fonctionnement}
+
+Le système accepte deux niveaux d'information, et le dit à l'utilisateur.
+
+\begin{keybox}[Mode lien seul, 46 indices]
+Seule l'adresse est fournie. Les huit indices qui décrivent le site (âge du
+domaine, enregistrements DNS, confiance du certificat, redirections, formulaire
+externe, ressources externes, obfuscation) valent alors \og inconnu\fg . L'arbre de
+décision traite nativement ces valeurs manquantes. C'est le mode par défaut de la
+démonstration, et celui qui correspond à l'usage réel : on reçoit un lien, on ne
+dispose de rien d'autre.
+\end{keybox}
+
+\begin{keybox}[Mode inspection complète, 47 indices]
+L'analyseur fournit en plus le contexte réseau et le comportement du document.
+Ce mode s'active par l'API, en joignant un contexte au champ \code{dynamic\_context}
+de la requête ; l'interface ne l'expose pas. Il ne devient pertinent que si
+l'inspection est branchée sur une source réelle ; dans le dépôt, il reste
+illustratif.
+\end{keybox}
+
+\subsection{Choix techniques}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.4cm}L{3.2cm}X}
+\toprule
+\rowcolor{bpri}\thd{Élément} & \thd{Choix retenu} & \thd{Raison}\\
+\midrule
+Classifieur principal & XGBoost (arbres boostés) & Traite les valeurs manquantes sans imputation, robuste sur données tabulaires, sortie probabiliste exploitable pour SHAP.\\
+Lecture du texte & TF-IDF caractères 3--5 + régression logistique & Saisit les motifs morphologiques (suites de lettres, alternances) sans dépendre d'une tokenisation.\\
+Calibration & Régression logistique sur deux scores & Corrige la surconfiance de l'arbre ; ramène l'erreur de Brier de 0,020 à 0,008.\\
+Interface & HTML, CSS et JavaScript natif & Une seule page de 68~Ko, aucune dépendance, aucun serveur de développement : elle s'ouvre même hors ligne.\\
+API & FastAPI & Typage des requêtes, documentation automatique, exécution asynchrone.\\
+\bottomrule
+\end{tabularx}
+\caption{Choix techniques et justifications.}
+\end{table}
+
+% ============================== 4. INDICES ==================================
+\section{Les 47 indices observés}
+
+Les indices sont regroupés en cinq familles. Ce découpage n'est pas décoratif :
+il structure aussi l'explication, puisque l'application indique quelle famille a
+pesé dans la décision.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{4.6cm}C{1.2cm}X}
+\toprule
+\rowcolor{bpri}\thd{Famille} & \thd{Indices} & \thd{Exemples}\\
+\midrule
+Lexicale \& statistique & 14 & longueur de l'URL, entropie de Shannon, densité de chiffres, ratio voyelles/consonnes\\
+\rowcolor{browalt}Structurelle \& syntaxique & 10 & profondeur des sous-domaines, nombre de tirets, port non standard, arrobe\\
+Anti-évasion \& marques & 9 & distance d'édition avec une marque, Punycode, extension à risque, tunnel gratuit, score lexical\\
+\rowcolor{browalt}Domaine, DNS \& TLS & 5 & présence au classement Tranco, âge du domaine, validité DNS, confiance du certificat\\
+Comportement \& DOM & 5 & nombre de redirections, formulaire externe, ratio de ressources, obfuscation\\
+\bottomrule
+\end{tabularx}
+\caption{Les cinq familles d'indices. Le référentiel complet, filtrable, figure dans l'application.}
+\end{table}
+
+\subsection{Trois indices qui portent l'essentiel}
+
+L'analyse d'attribution ci-dessous montre que trois indices expliquent à
+eux seuls la majorité des décisions sur le corpus d'évaluation.
+
+\term{L'appartenance au classement Tranco.} Un domaine absent des 100\,000 sites
+les plus consultés au monde est un signal fort, et le plus lourd du modèle. La
+liste est chargée depuis un fichier de 100\,000 entrées renouvelé chaque jour ;
+les domaines officiels des marques protégées restent considérés comme légitimes
+même s'ils sortent du classement.
+
+\term{La profondeur des sous-domaines.} Empiler des étiquettes
+(\code{paypal.com.secure-verify-account.xyz}) est la technique la plus employée
+pour faire croire à une appartenance. Le vrai domaine est le dernier avant
+l'extension, jamais celui qui apparaît en tête.
+
+\term{La distance d'édition avec une marque.} Chaque segment du nom de domaine
+est comparé aux 45 marques protégées, y compris après décodage des substitutions
+courantes (le chiffre 1 pour la lettre l, le 0 pour la lettre o). La mesure est
+normalisée par la longueur, ce qui évite qu'un nom long soit déclaré proche par
+simple effet de taille.
+
+\begin{obsbox}[Un défaut corrigé en cours de route]
+La première version comparait la marque au nom de domaine complet. Un domaine
+agglutiné comme \code{paypa1security} n'était donc jamais rapproché de
+\og paypal\fg  : le lien de démonstration le plus évident sortait à 0,27\,\% de
+risque, classé légitime. Le découpage en sous-mots, la suppression des chiffres
+isolés et un second passage après décodage ont corrigé le défaut ; le même lien
+sort désormais au-dessus de 95\,\%.
+\end{obsbox}
+
+% ============================== 5. CORPUS ET MODELE =========================
+\section{Corpus et apprentissage}
+
+\subsection{Composition du corpus}
+
+Le corpus compte 94\,627 adresses, dont plus de 45\,000 noms d'hôtes distincts.
+Il combine des données réellement observées et des exemples construits pour
+couvrir les cas que la collecte ne fournit pas.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{5.8cm}R{2.2cm}L{2.3cm}X}
+\toprule
+\rowcolor{bpri}\thd{Source} & \thd{Adresses} & \thd{Étiquette} & \thd{Nature}\\
+\midrule
+Sitemaps et pages d'accueil de 1\,900 domaines & 40\,823 & légitime & \textbf{URL réelles}, chemins et sous-domaines réels\\
+\rowcolor{browalt}Phishing.Database (liens actifs) & 22\,753 & piégé & \textbf{phishing réellement observé}\\
+Sites inconnus des classements (réels) & 13\,557 & légitime & \textbf{URL réelles} de PME, écoles, sous-domaines\\
+\rowcolor{browalt}Domaines autonomes inconnus & 8\,332 & légitime & adresses d'accueil, construites\\
+Longue traîne (sites locaux, peu classés) & 5\,770 & légitime & exemples construits\\
+\rowcolor{browalt}Chemins de compromission sur domaines réels & 5\,682 & légitime & négatifs durs\\
+Formes des grands services en ligne & 1\,352 & légitime & exemples construits\\
+\rowcolor{browalt}Domaines inconnus à chemin profond & 9\,657 & légitime & exemples construits\\
+Sites officiels de marques & 258 & légitime & exemples construits\\
+\midrule
+\textbf{Total} & \textbf{94\,627} & 71\,874 / 22\,753 & 75,1\,\% de sources réelles\\
+\bottomrule
+\end{tabularx}
+\caption{Composition du corpus d'apprentissage.}
+\end{table}
+
+\subsection{Le découpage, point critique}
+
+Une évaluation honnête impose qu'aucun site ne figure à la fois dans
+l'apprentissage et dans l'évaluation. Un découpage aléatoire sur les adresses
+viole cette règle : le même domaine apparaît des deux côtés, et le modèle
+reconnaît un site déjà vu au lieu d'apprendre un comportement. Le corpus est donc
+découpé par nom d'hôte : 79\,275 adresses pour l'apprentissage, 15\,352 pour la
+validation, avec zéro recouvrement de domaine, vérifié par assertion.
+
+Un troisième jeu de 1\,000 adresses sert de \term{test aveugle}. Il est constitué
+de 500 liens de phishing du jour et de 500 domaines légitimes dont les noms
+ressemblent à des pièges ; les domaines correspondants ont été retirés du corpus
+d'apprentissage et de la validation (749 lignes écartées pour cette raison). Ce
+jeu n'a servi qu'une fois, à la fin, pour mesurer. Il n'a jamais servi à régler
+un paramètre.
+
+\subsection{Deux artefacts de collecte neutralisés}
+
+Un modèle apprend ce qu'on lui donne, y compris les défauts du corpus. Deux
+biais ont été identifiés et corrigés avant l'entraînement final.
+
+\term{La longueur des adresses.} Les adresses légitimes avaient d'abord des
+chemins courts (\code{/login}) tandis que les adresses piégées étaient longues.
+Le modèle apprenait \og adresse longue = piège\fg . Les chemins légitimes sont
+désormais générés pour atteindre la même distribution de longueur que le
+phishing réel : médiane de 57 caractères contre 50, neuvième décile à 118 contre
+117.
+
+\term{La présence d'une marque.} Les exemples fabriqués contenaient presque tous
+un nom de marque, ce qui aurait conduit à un modèle incapable de détecter un
+phishing ciblant une enseigne absente de sa liste. Les 18\,735 liens réels
+rétablissent cette diversité.
+
+\subsection{Fonctionnement du modèle servi}
+
+Le modèle retenu n'est pas un simple arbre. Le score lexical du texte est
+\emph{sorti} de l'arbre et traité comme un second avis indépendant :
+
+\begin{center}
+\vspace{4pt}
+\begin{tikzpicture}[
+  b/.style={draw=bborder,rounded corners=2pt,fill=white,align=center,
+    font=\footnotesize,inner sep=4pt,minimum height=1.05cm},
+  arr/.style={-{Stealth[length=1.9mm]},draw=bacc,thick}]
+\node[b,fill=bbg,minimum width=2.6cm] (url) at (0,0) {Adresse};
+\node[b,minimum width=3.9cm] (nlp)  at (5.0,1.35) {TF-IDF caractères 3--5\\+ régression logistique};
+\node[b,minimum width=3.9cm] (tree) at (5.0,-1.35) {XGBoost\\46 indices bruts};
+\node[b,fill=bpri,text=white,draw=bpri,minimum width=3.7cm] (mix) at (9.9,0) {Régression logistique\\de mélange (calibrée)};
+\node[b,fill=bbg,minimum width=2.9cm] (out) at (14.2,0) {Score 0--100\\+ seuil 0,782};
+\draw[arr] (url.east) -- (nlp.west);
+\draw[arr] (url.east) -- (tree.west);
+\draw[arr] (nlp.east) -- (mix.west);
+\draw[arr] (tree.east) -- (mix.west);
+\draw[arr] (mix) -- (out);
+\end{tikzpicture}
+\vspace{2pt}
+\end{center}
+
+Cette séparation produit un gain mesuré, non théorique : mêler les deux signaux
+dans un seul arbre le rend surconfiant, il sature à 0 ou à 1, et l'erreur de
+Brier atteignait 0,020 avec 3,0\,\% de fausses alertes. Séparés puis
+recalibrés, les mêmes signaux ramènent cette erreur sous 0,010 et laissent
+0,00\,\% de fausses alertes sur le test aveugle. Un second bénéfice, décisif pour la suite : l'explication SHAP reste
+exacte, puisqu'elle porte sur un arbre qui n'a jamais vu le score lexical.
+
+\subsection{Résultats mesurés}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+\rowcolor{bpri}\thd{Jeu d'évaluation} & \thd{F1} & \thd{Précision} & \thd{Rappel} & \thd{Fausses alertes} & \thd{Brier}\\
+\midrule
+Validation (15\,352, domaines disjoints) & 0,9782 & 0,9950 & 0,9620 & 0,20\,\% & 0,0091\\
+\rowcolor{browalt}\textbf{Test aveugle (1\,000, jamais vus)} & \textbf{0,9940} & 1,0000 & 0,9880 & 0,00\,\% & 0,0037\\
+\bottomrule
+\end{tabular}
+\caption{Performance du modèle servi. En validation : 10\,751 vrais négatifs, 22 fausses alertes, 174 ratés, 4\,405 vrais positifs. Sur le test aveugle : 500 vrais négatifs, aucune fausse alerte, 6 ratés, 494 vrais positifs.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+\rowcolor{bpri}\thd{Configuration} & \thd{F1 (validation)} & \thd{Fausses alertes} & \thd{AUC}\\
+\midrule
+XGBoost, 47 indices, score lexical inclus & 0,9596 & 0,99\,\% & 0,9961\\
+\rowcolor{browalt}XGBoost, 46 indices (lien seul) & 0,9605 & 0,98\,\% & 0,9958\\
+LightGBM, 47 indices & 0,9643 & 0,97\,\% & 0,9961\\
+\rowcolor{browalt}Forêt aléatoire, 47 indices & 0,9682 & 0,78\,\% & 0,9970\\
+Lecture du texte seule (TF-IDF) & 0,9078 & 1,64\,\% & 0,9871\\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des architectures, pour situer le modèle servi.}
+\end{table}
+
+
+\subsection{Ce que le modèle a appris, et ce qu'il a fallu corriger}
+
+La version précédente de ce travail présentait un F1 de 0,9900 sur un test
+aveugle. Ce chiffre était exact et pourtant trompeur : confronté à des liens
+légitimes d'usage courant, parmi lesquels une page de cours, un document
+partagé et le site d'une banque marocaine, l'outil en signalait 44\,\% à tort. Le défaut ne venait
+pas du test, mais de sa fabrication.
+
+Cinq causes ont été identifiées, mesurées, puis corrigées :
+
+\begin{enumerate}[leftmargin=6mm,itemsep=3pt]
+  \item \textbf{Aucun sous-domaine légitime.} Les liens légitimes étaient
+        construits en collant un chemin inventé sur un nom de domaine Tranco.
+        Résultat : 6\,\% de sous-domaines côté légitime contre 50\,\% côté
+        piégé. Le modèle en concluait que tout sous-domaine est suspect :
+        \code{classroom.google.com} était classé plus dangereux que
+        \code{classroom.secure-login.xyz}.
+  \item \textbf{Réputation binaire.} L'indice valait \og{}dans le top 100 000\fg{} ou
+        \og{}inconnu\fg{}. Un site peu classé et un domaine créé la veille recevaient
+        le même signal.
+  \item \textbf{Usurpation mal définie.} Une marque placée à gauche du domaine
+        enregistré n'était pas distinguée d'une marque présente dans un
+        sous-domaine légitime du même groupe.
+  \item \textbf{Longue traîne absente.} Aucun site local (école, PME,
+        administration) ne figurait dans le corpus, alors que ce sont
+        précisément les domaines inconnus des classements mondiaux.
+  \item \textbf{Une cinquième cause, trouvée plus tard, en corrigeant les
+        quatre premières.} Le corpus contenait bien des sites inconnus, mais
+        l'arbre ne les acceptait pas : parmi les adresses dont le domaine est
+        absent de Tranco et de Majestic, 76\,\% étaient piégées contre 24\,\%
+        légitimes. Le modèle en concluait, statistiquement, qu'un domaine
+        inconnu a trois chances sur quatre d'être une attaque. Le site de la
+        Banque Al-Maghrib, celui du gouvernement marocain ou celui d'une
+        école recevaient donc 85 à 99. Le remède n'est pas un réglage de
+        seuil : c'est de rendre cette population représentative de la
+        réalité, en y ajoutant des URL réelles de PME, d'écoles et de
+        sous-domaines, et des pages d'accueil de sites autonomes.
+\end{enumerate}
+
+\paragraph{Les remèdes.} Les liens légitimes proviennent désormais des sitemaps
+et des pages d'accueil de 1\,900 domaines réels, soit 87\,030 adresses
+collectées : chemins réels, sous-domaines réels, identifiants réels. La
+réputation est devenue un rang continu, fusion de Tranco (100\,000 domaines) et
+de Majestic (1\,000\,000), ce qui fait passer la Banque Al-Maghrib ou l'OCP
+d'\og{}inconnu\fg{} à \og{}peu classé\fg{}. Un indice mesure le décalage d'autorité : marque
+à gauche d'un domaine établi, ou à gauche d'un domaine inconnu. Enfin, six
+familles de négatifs durs ont été ajoutées, plus une famille d'URL réelles de
+sites inconnus : chemins de compromission sur domaines réels, longue traîne,
+adresses d'accueil de domaines autonomes, chemins profonds de domaines
+inconnus, formes des grands services en ligne, sites officiels de marques.
+L'objectif est qu'aucun raccourci de forme ne subsiste : ni le sous-domaine,
+ni la longueur du chemin, ni le protocole, ni l'absence du domaine dans un
+classement ne doivent suffire à condamner une adresse. Deux artefacts de collecte
+ont aussi été neutralisés. Le premier : la collecte ne produit presque pas
+d'adresses en \code{http} (0,8\,\%), alors que le phishing observé l'est à
+24\,\% ; le protocole ne doit donc pas servir d'indice. Le second : les pages
+piégées à chemin nu (26\,\% de la base réelle) sont désormais représentées à
+parité avec les accueils légitimes.
+
+\paragraph{Le résultat mesuré.} Sur un jeu de contrôle distinct du corpus, les
+fausses alertes passent de 44\,\% à 1,7\,\% (2 liens sur 115), tandis que la
+détection reste intacte : 15 liens piégés de sept familles différentes sont
+tous signalés, avec des scores de 96 à 100.
+
+Sur 1\,000 adresses réelles supplémentaires, jamais vues ni à l'entraînement ni
+dans la collecte, le taux de fausses alertes reste de 0,1\,\%. Sur 14 liens
+piégés écrits à la main pour cet essai, dont des usurpations de banques
+marocaines, 13 sont signalés. Le quatorzième, \code{apap.bank-assistance.net},
+reste sous le seuil (59).
+
+\begin{keybox}[Le chiffre qui compte]
+Un modèle peut afficher 0,99 de F1 et être inutilisable. Ce qui distingue une
+mesure utile d'une mesure flatteuse, c'est la composition du jeu de test : s'il
+ressemble à l'entraînement, il ne mesure que la cohérence du corpus avec
+lui-même.
+\end{keybox}
+
+\subsection{Ce que les chiffres ne disent pas}
+
+\begin{warnbox}[Sept réserves à garder en tête]
+\begin{enumerate}[leftmargin=5mm,itemsep=2pt]
+  \item Les 40\,823 liens légitimes collectés proviennent des sitemaps et pages
+        d'accueil de 1\,900 domaines. Les sites sans sitemap, les pages derrière
+        une authentification et les intranets n'y figurent pas.
+  \item 12\,853 liens légitimes sont \textbf{fabriqués} : longue traîne, chemins
+        de compromission, formes des grands services. Ils servent la couverture,
+        pas la mesure de généralisation.
+  \item Les 22\,753 liens piégés sont réels (Phishing.Database), mais leurs
+        chemins trahissent souvent la compromission d'un site légitime.
+  \item Le test aveugle vient d'\textbf{un seul lot} : $\pm$0,6 point de F1 à
+        95\,\% d'intervalle de confiance.
+  \item Aucune \textbf{validation temporelle} n'a été conduite : la dérive des
+        campagnes entre collecte et usage n'est pas mesurée.
+  \item Sur les 47 indices, les huit indices de site (âge du domaine, DNS, TLS,
+        DOM) ne sont pas renseignés : leur importance apprise vaut exactement
+        zéro dans le modèle servi, et le mode complet n'apporte aucun gain.
+  \item Un domaine absent de Tranco \emph{et} de Majestic reste indétectable par
+        la réputation : l'outil l'annonce alors explicitement plutôt que de
+        faire croire à une preuve.
+\end{enumerate}
+\end{warnbox}
+
+\subsection{Mesure sur des données extérieures}
+
+Tous les chiffres qui précèdent sont mesurés sur des données du projet. Un
+correcteur sévère a raison de n'y voir qu'une cohérence interne. Deux jeux
+publics, datés et indépendants ont donc été soumis au service tel qu'il rend son
+verdict (score au seuil servi, plus les deux garde-fous de la section suivante).
+Le script \code{scripts/evaluate\_external.py} rejoue la mesure en une commande.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}l>{\raggedleft\arraybackslash}p{1.3cm}>{\raggedleft\arraybackslash}p{1.7cm}>{\raggedleft\arraybackslash}p{1.7cm}>{\raggedleft\arraybackslash}p{1.9cm}@{}}
+\toprule
+\rowcolor{bpri}\thd{Jeu extérieur} & \thd{n} & \thd{Détecté} & \thd{À vérifier} & \thd{Non détecté}\\
+\midrule
+\rowcolor{browalt}PhishTank, tirage A & 1\,000 & 50,6\,\% & 40,9\,\% & 8,5\,\%\\
+PhishTank, tirage B & 1\,000 & 51,5\,\% & 38,4\,\% & 10,1\,\%\\
+\rowcolor{browalt}Tranco, rangs 1 à 10\,000 & 1\,000 & 0,8\,\% & 0,4\,\% & 98,8\,\%\\
+Tranco, rangs 10\,000 à 100\,000 & 1\,000 & 3,3\,\% & 0,0\,\% & 96,7\,\%\\
+\bottomrule
+\end{tabular}
+\caption{Le service confronté à des données qu'il n'a jamais vues. Sur PhishTank,
+\og{}détecté\fg{} est le résultat souhaitable ; sur Tranco, c'est une faute. \og{}À
+vérifier\fg{} désigne une page hébergée sur une plateforme grand public, que l'outil
+refuse désormais de déclarer saine.}
+\label{tab:externe}
+\end{table}
+
+Trois enseignements, aucun flatteur.
+
+Le premier est que le rappel réel est de \textbf{51\,\%} sur PhishTank, et non de
+98,8\,\% : un lien piégé sur deux passe sous le seuil sur les campagnes du monde
+réel. Le pouvoir de séparation reste correct (AUC de 0,857 sur l'ensemble
+PhishTank contre Tranco), mais le seuil servi, choisi pour ne pas fausser les
+alertes, sacrifie la moitié des détections.
+
+Le deuxième est que ce rappel est \textbf{structurellement plafonné} : 41\,\% des
+liens piégés de PhishTank vivent sur une plateforme grand public (Google Docs,
+raccourcisseurs, formulaires en ligne). L'URL seule n'y contient aucun signal :
+c'est le contenu publié qui est malveillant, et l'outil ne le lit pas.
+
+Le troisième est que les fausses alertes restent basses là où elles comptent
+(0,8\,\% sur les 10\,000 sites les plus consultés du monde), mais montent à
+3,3\,\% sur la longue traîne, souvent à cause de domaines générés automatiquement.
+
+Un contrôle de méthode, pour finir : sur 1\,000 liens piégés de Phishing.Database
+absents de l'apprentissage, le rappel est de 97,6\,\% ; sur 1\,000 liens
+\emph{présents} dans l'apprentissage, il est de 99,5\,\%. Le test aveugle du
+projet surestime donc de deux points environ, ce qui ne suffit pas à expliquer
+l'écart avec PhishTank : les deux sources ne contiennent pas les mêmes campagnes.
+
+
+% ============================== 6. EXPLICABILITE ============================
+\section{Explicabilité}
+
+Un score de 96 sur 100 ne dit pas à l'utilisateur ce qu'il doit regarder.
+L'application fournit trois niveaux d'explication, du plus formel au plus
+accessible.
+
+\subsection{Niveau 1 : attribution mathématique}
+
+Pour chaque adresse, le modèle calcule la contribution exacte de chacun des 46
+indices de l'arbre au score de l'arbre, en points de logarithme de cote
+(TreeSHAP). Le score final y ajoute la lecture lexicale, pondérée ; l'interface
+distingue les deux dans les avis comparés des modèles. La somme des
+contributions et de la valeur de base reconstitue exactement la sortie de
+l'arbre : ce n'est pas une approximation, mais une décomposition.
+
+\begin{lstlisting}[language=Python,caption={Calcul des contributions, extrait de \code{src/xai\_explainer.py}}]
+feats  = extract_url_features(url, dynamic_context=ctx, nlp_score=nlp_prob)
+X_tree = pd.DataFrame([feats])[self.feature_names_model]
+raw    = self.xgb_model.predict_proba(X_tree)[0, 1]
+
+# score final : melange calibre arbre + lecture du texte
+# le poids du texte baisse quand l'arbre est categorique (voir src/serving.py)
+z    = w_arbre * logit(raw) + w_texte * logit(nlp_prob) * garde + biais
+risk = 1 / (1 + np.exp(-z))
+
+# contributions exactes sur l'arbre (46 indices)
+shap_vals = self.tree_explainer.shap_values(X_tree)[0]
+\end{lstlisting}
+
+\paragraph{Ce que le modèle regarde, en moyenne.} Sur l'ensemble des adresses
+évaluées, la réputation du domaine pèse le plus (37,7\,\% de l'attribution
+totale), devant les indices lexicaux (33,7\,\%), la structure de l'hôte
+(18,9\,\%) et les indices de marque (9,7\,\%). Les indices de comportement ne
+pèsent rien : ils ne sont pas renseignés hors inspection réseau. Cette
+répartition est celle de l'arbre seul, qui est aussi ce que SHAP explique.
+
+\subsection{Niveau 2 : découpage de l'adresse}
+
+L'adresse est découpée en segments (protocole, sous-domaine, domaine,
+extension, port, chemin, paramètres) et chacun reçoit un niveau de risque avec
+une phrase d'explication. L'utilisateur voit immédiatement quelle partie du lien
+pose problème, ce qui est souvent plus parlant qu'un tableau de valeurs.
+
+\begin{figframe}
+\includegraphics[width=0.86\textwidth]{figures/ui_carte_verdict.png}
+\caption{Le verdict, le score et l'action immédiate. Le lien a été saisi
+\code{paypal.com.secure-verify-account.xyz/login/index.php} ; le score atteint 100 sur 100.
+Le domaine affiché est bien celui qui gouverne l'adresse, pas la marque recopiée
+à sa gauche. La jauge place le score par rapport au seuil de décision (0,782) et
+une phrase donne l'écart en points ; trois actions ferment la carte : copier le
+résumé, désarmer l'adresse, partager le verdict.}
+\label{fig:verdict}
+\end{figframe}
+
+\subsection{Niveau 3 : lecture en clair et actions}
+
+Chaque indice est traduit en français : \og présence de deux mots-clés
+d'ingénierie sociale dans le chemin\fg , \og nom de domaine absent du classement
+mondial\fg , \og imitation lexicale de la marque PayPal\fg . Le système associe ensuite
+une signature d'attaque lorsque le motif est reconnu, et propose une conduite à
+tenir graduée selon la gravité : bloquer au niveau du proxy, révoquer les
+sessions si des identifiants ont été saisis, extraire les indicateurs techniques
+pour la plateforme de renseignement.
+
+\begin{figframe}
+\includegraphics[width=0.86\textwidth]{figures/ui_modeles.png}
+\caption{L'avis des quatre modèles, montré seulement en lecture analyste :
+accord de chacun avec la décision finale, et rôle de chacun en clair. Quatre
+méthodes différentes qui tombent d'accord valent mieux qu'un score unique.}
+\label{fig:modeles}
+\end{figframe}
+
+% ============================== 7. APPLICATION ==============================
+\section{L'application}
+
+\subsection{Structure}
+
+L'interface tient en une seule page de 68 kilo-octets, sans bibliothèque externe
+ni appel à un CDN : elle fonctionne en réseau fermé et s'ouvre même sans
+connexion. Elle s'organise autour de deux écrans, vérifier un lien et analyser
+un lot, utilisables au clavier, et s'en tient à ce qu'un utilisateur vient y
+chercher. Les métriques du modèle et le référentiel des
+indices restent dans ce rapport, où ils se lisent sans être mêlés à l'outil.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.4cm}X}
+\toprule
+\rowcolor{bpri}\thd{Écran} & \thd{Contenu}\\
+\midrule
+Vérifier un lien & le champ d'analyse, un replié de liens de test par niveau (quatre verdicts, puis un lien par dizaine de risque), le verdict, la carte \og{}verdict à transmettre\fg{}\\
+\rowcolor{browalt}Analyser un lot & jusqu'à 100 adresses, extraction des liens d'un courriel, répartition des verdicts, tri, filtre, export CSV\\
+\bottomrule
+\end{tabularx}
+\caption{Les deux écrans de l'application. La lecture se règle séparément, en mode
+utilisateur ou analyste (section suivante).}
+\end{table}
+
+\subsection{Les preuves affichées, une par question}
+
+Chaque bloc du verdict répond à une question précise ; aucun n'est décoratif. Les
+libellés sont écrits pour un lecteur non spécialiste : \og tirets dans le nom
+d'hôte \fg{} plutôt que \code{num\_hyphens\_hostname}, \og pourquoi cette alerte \fg{}
+plutôt que \og contributions SHAP \fg.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{4.2cm}X}
+\toprule
+\rowcolor{bpri}\thd{Bloc} & \thd{Donnée réellement affichée}\\
+\midrule
+Score de risque & 0--100 en gros caractères, couleur selon la gravité, seuil 0,782 rappelé, conduite à tenir\\
+\rowcolor{browalt}Avis des modèles & quatre modèles comparés, chacun avec son rôle en clair (lecture analyste)\\
+Découpage de l'adresse & chaque segment (protocole, sous-domaine, domaine, extension, chemin) coloré et justifié\\
+\rowcolor{browalt}Pourquoi cette alerte & les trois signes décisifs, chacun avec une phrase en français\\
+Où mène vraiment ce lien & adresse, nom d'hôte, domaine réel, marque imitée ; la ligne fautive est colorée\\
+Ce que le modèle a regardé & part de chaque famille d'indices dans la décision (lecture analyste)\\
+\rowcolor{browalt}Ce qu'il faut faire & trois ou quatre actions concrètes, par ordre d'urgence\\
+Détail technique & un seul replié, en lecture analyste : signatures reconnues, poids des familles, réponse complète du serveur\\
+\bottomrule
+\end{tabularx}
+\caption{Les huit blocs d'une analyse et leur source.}
+\end{table}
+
+\begin{figframe}
+\includegraphics[width=0.92\textwidth]{figures/ui_accueil.png}
+\caption{L'accueil : un champ unique, la question posée sans jargon, trois engagements
+de méthode, et un panneau repliable de liens de test (un par verdict, puis un par
+dizaine de risque, scores mesurés).
+L'en-tête porte la navigation, l'état de l'API et le thème sombre ; le sélecteur
+de droite bascule entre la lecture \emph{utilisateur} et la lecture
+\emph{analyste}.}
+\label{fig:accueil}
+\end{figframe}
+
+\subsection{Deux lectures, une seule vérité}
+
+La même analyse se lit à deux niveaux, et le basculement se fait d'un bouton, sans
+recharger la page. En lecture \emph{utilisateur}, l'écran donne une phrase d'action
+(\og{}Ne cliquez pas\fg{}), trois raisons en clair et rien d'autre : pas de score, pas de
+vocabulaire interne. En lecture \emph{analyste}, le score, la jauge du seuil, les
+contributions chiffrées, les signatures MITRE, les familles d'indices et la réponse
+brute de l'API redeviennent visibles.
+
+\subsection{Quatre niveaux, jamais confondus}
+
+\og{}Probable\fg{} et \og{}zone grise\fg{} ne veulent pas dire la même chose, et
+l'écran le dit désormais en toutes lettres, avec une couleur distincte : bleu pour
+un lien qu'on écarte sur un faisceau d'indices, doré pour un lien que les indices
+n'arrivent pas à trancher. La distinction n'est pas cosmétique. Deux adresses
+voisines le montrent : \code{cihbank.ma/mon-espace/login.php} sort à 58,5
+(\emph{zone grise haute}), tandis que la même page avec un paramètre de session
+sort à 46,8 (\emph{zone grise}), et \code{annuaire-artisans.ma/fiche/12345} à
+76,4 (\emph{probable}) alors que la page d'accueil du même site reste à 5,9
+(\emph{légitime}). L'ajout d'un chemin ou d'une chaîne de requête déplace un
+modèle qui ne lit que la forme de l'adresse. C'est une information à montrer,
+pas à masquer : le score dépend de détails de forme, et la zone grise existe
+précisément pour cela.
+
+\subsection{Trois raisons qui ne se répètent pas}
+
+Une alerte qui répète trois fois \og{}le domaine est connu\fg{} n'explique rien.
+Les raisons sont donc choisies dans l'ensemble des contributions, et non dans les
+trois premières : les deux signes les plus lourds sont toujours cités, le
+troisième doit appartenir à une autre famille d'indices, et les indicateurs qui
+doublent l'information (rang Tranco et appartenance au Top) sont fondus en un
+seul. Sur \code{impots.gouv.fr}, la liste donne ainsi \emph{sous-domaine non
+empilé}, \emph{domaine classé} et \emph{bloc de caractères court}, au lieu de
+trois variantes de la réputation.
+
+En zone grise, un quatrième point est ajouté à la liste et marqué \og{}retient le
+verdict\fg{} : c'est le signe qui empêche de conclure. Une seule liste, donc, et
+non un second bloc qui redirait les mêmes phrases.
+
+Deux règles de rédaction complètent l'ensemble. Une mesure ne se commente jamais
+par le signe de la contribution, mais par rapport à une valeur de référence
+mesurée sur le corpus d'entraînement : \og{}36 caractères, au-dessus de la
+longueur habituelle\fg{}, et non \og{}point de vigilance\fg{} sous un verdict
+\emph{légitime} ou \og{}longueur courante\fg{} sous un verdict d'alerte. Les deux
+listes \og{}ce qui pousse\fg{} et \og{}ce qui retient\fg{} sont filtrées par le
+côté factuel de la valeur, exposé par l'interface de programmation, pour qu'une
+phrase rassurante ne se retrouve jamais sous un titre d'alerte. Enfin, une page
+\code{.php} n'est pas décrite comme un exécutable (elle est banale sur un site
+d'entreprise) : la phrase dit que c'est la conjonction avec un mot-clé de
+connexion qui intrigue, pas l'extension.
+
+Ce choix a un antécédent dans le projet. Les écrans de performance et de référentiel
+avaient été retirés parce qu'ils encombraient un poste de travail ; ils manquaient
+pourtant au jury et à l'analyste. Plutôt que de les remettre en façade, ils sont
+rangés derrière un mode explicite : l'utilisateur pressé ne les voit jamais, celui
+qui doit justifier une décision les trouve en un clic. Le mode n'est pas mémorisé
+au-delà de l'onglet, pour ne pas laisser de trace.
+
+\subsection{La sobriété de l'interface}
+
+L'écran a été allégé après usage. Les cas de démonstration, qui donnaient
+l'impression d'un banc d'essai plutôt que d'un outil, ne subsistent que dans un
+volet replié de l'accueil, ouvert sur demande et chargé depuis
+\code{/api/presets}. Les
+visualisations décoratives (graphe de relations, chronologie, radar, carte
+géographique) ne changeaient aucune décision et demandaient, pour la carte, une
+résolution DNS sortante : elles ont été retirées. Les écrans de performance et de
+référentiel d'indices aussi : ce sont des informations de rapport, pas de poste
+de travail.
+
+Cette suppression a une contrepartie assumée : la géolocalisation du serveur
+n'est plus montrée. Le nom de domaine reste le seul élément transmis hors de la
+machine, et uniquement lorsqu'un utilisateur lance une analyse. La latence
+mesurée, elle, reste affichée à côté du verdict.
+
+Les limites du score sont exposées à la section~5.7 et dans le glossaire. Elles
+avaient d'abord figuré dans un bloc replié intitulé \og{}Ce que ce score ne voit
+pas\fg{}, retiré à la demande d'un relecteur : un utilisateur non technique ne
+les cherche pas sous un verdict. Un score présenté sans ses angles morts serait
+un argument commercial, pas un résultat ; le retrait porte sur la place, pas sur
+le contenu.
+
+\subsection{Analyse par lot}
+
+Le second écran traite jusqu'à cent adresses en une requête. Le temps de
+traitement est mesuré et affiché, la répartition des verdicts est donnée sous
+forme d'un tableau de quatre compteurs, et le résultat s'exporte en CSV : un clic
+sur \og{}Exporter en CSV\fg{} télécharge un fichier (\texttt{clairlien-lot.csv}, ou
+\texttt{clairlien-lot-critiques.csv} si la case \og{}Seulement les cas critiques\fg{}
+est cochée), encodé en UTF-8 avec BOM pour qu'Excel l'ouvre directement. Un seul chemin
+d'export : le fichier. Aucune adresse
+n'est écrite sur disque : tout reste en mémoire.
+
+La figure suivante montre cet écran tel qu'il apparaît en lecture analyste. Les
+liens y sont rangés dans l'ordre du danger, du plus grave au plus sain.
+
+\begin{figframe}
+\includegraphics[width=0.60\textwidth]{figures/ui_lot.png}
+\caption{Analyse d'un lot de douze liens de test mêlés volontairement : sept
+piégés, un probable et quatre légitimes. La capture montre les quatre premiers,
+triés du plus risqué au plus sain, avec la recherche et le filtre par niveau
+au-dessus du tableau.}
+\label{fig:lot}
+\end{figframe}
+
+\subsection{Intervenir sur un verdict}
+
+Un verdict n'a d'utilité que s'il circule. Trois actions accompagnent chaque
+analyse. \emph{Copier} produit un résumé de cinq lignes (verdict, domaine,
+risque, adresse, conduite à tenir) qui se colle dans un courriel ou un
+ticket. \emph{Désarmer} copie l'adresse neutralisée, protocole transformé en
+\code{hxxps} et points remplacés par des crochets : personne ne la cliquera par
+erreur. \emph{Partager} ouvre un aperçu du verdict à transmettre et, lorsque le
+navigateur le permet, la feuille de partage du système ; le lien produit
+(\code{/?url=...}) rouvre la même analyse chez le destinataire.
+
+L'aperçu n'est pas une image : c'est une carte que l'on capture ou que l'on
+recopie, et qui retire d'elle-même son cadre pour une capture propre. Aucun rendu
+côté serveur n'est nécessaire.
+
+Trois détails d'apparence complètent l'ensemble. Un \emph{thème sombre} commute la
+palette sans changer une seule teinte de verdict : le rouge reste le rouge, le vert
+reste le vert, seuls les fonds et les gris s'inversent. Une feuille de style
+\emph{d'impression} masque la navigation et les boutons, pour qu'un verdict
+s'imprime sur une page propre. Enfin, si le système demande de réduire les
+animations, le compteur du score ne s'anime plus et les barres s'affichent
+directement à leur valeur.
+
+\begin{figframe}
+\includegraphics[width=0.92\textwidth]{figures/ui_partage.png}
+\caption{La carte \og{}verdict à transmettre\fg{} : score, domaine, adresse neutralisée
+et horodatage. Rien n'est envoyé nulle part ; la carte reste dans le navigateur.}
+\label{fig:partage}
+\end{figframe}
+
+Le lot, de son côté, se trie du plus risqué au plus sain, se filtre par texte ou
+par niveau, et s'exporte en entier ou réduit aux cas critiques. Un courriel
+entier peut y être collé : seules les adresses en sont extraites, y compris
+celles qui avaient été neutralisées, réarmées pour l'analyse.
+
+\subsection{Interface de programmation}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{4.3cm}L{2.0cm}X}
+\toprule
+\rowcolor{bpri}\thd{Route} & \thd{Méthode} & \thd{Rôle}\\
+\midrule
+\code{/api/analyze} & POST & analyse complète d'une adresse, avec explications\\
+\rowcolor{browalt}\code{/api/batch} & POST & jusqu'à 100 adresses, résumé et détail\\
+\code{/api/presets} & GET & douze cas de démonstration\\
+\rowcolor{browalt}\code{/api/metrics} & GET & métriques du modèle, importance des indices, limites\\
+\code{/api/sample-urls} & GET & échantillon réel du jeu de test aveugle\\
+\bottomrule
+\end{tabularx}
+\caption{Routes exposées par l'API. Chaque indice renvoyé porte aussi son cote
+factuel (\code{evidence\_side} : \og{}risque\fg{} ou \og{}benin\fg{}), qui permet à
+l'interface de composer ses listes sans citer une mesure rassurante sous un titre
+d'alerte.}
+\end{table}
+
+\begin{lstlisting}[language=bash,caption={Appel de l'API sur un lien réel}]
+curl -X POST http://localhost:8000/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://www.paypa1-security.com/signin"}'
+
+# -> risk_score_pct : 99.9   verdict : PHISHING CRITIQUE
+#    signature : Typosquatting / Imitation de marque (PAYPAL)
+#    latence : 113 ms
+\end{lstlisting}
+
+\subsection{Performance et accessibilité}
+
+Le temps de réponse complet (extraction, deux modèles, attribution, mise en
+forme) a été remesuré le 11 décembre 2026 sur la machine de développement, par
+appels directs au moteur, sur huit adresses de nature différente. Cache chaud :
+59 à 82 millisecondes, médiane 62. Premier appel, cache froid : jusqu'à 370
+millisecondes, la résolution DNS et la géolocalisation du domaine n'étant pas
+encore mémorisées. Par l'interface, sur les mêmes adresses, la médiane est de 87
+millisecondes. L'extraction des 47 indices, elle, prend moins de quinze
+millisecondes hors résolution réseau : c'est cette dernière qui porte la
+variabilité. La contrainte de 50 millisecondes visée initialement n'est donc pas
+tenue, et ce rapport ne la revendique pas. Les pistes identifiées : réduire à deux modèles de consensus,
+limiter l'attribution aux quinze indices affichés, ou proposer un mode sans
+explication pour l'analyse par lot.
+
+L'interface est utilisable au clavier. Entrée lance l'analyse ; \code{Échap} sort
+du champ pour rendre les raccourcis actifs ; \code{1} et \code{2} changent
+d'écran, \code{m} bascule de lecture, \code{/} ramène au champ. Chaque segment
+d'adresse est atteignable par tabulation, et les zones de résultat portent
+\code{aria-live} et \code{aria-busy}. Le contraste est suffisant en thème clair
+comme en thème sombre. Sous 820 pixels de large, la navigation passe sur sa
+propre ligne, les blocs s'empilent et les actions du verdict se répartissent sur
+toute la largeur.
+
+\begin{figframe}
+\includegraphics[width=0.3\textwidth]{figures/ui_mobile_crop.png}
+\caption{Rendu sur écran étroit (400 pixels), haut de page : le champ d'analyse et le verdict restent lisibles sans défilement horizontal.}
+\label{fig:mobile}
+\end{figframe}
+
+% ============================== 8. SECURITE =================================
+\section{Sécurité, vie privée et règles de conduite}
+
+\subsection{Ne jamais ouvrir ce que l'on inspecte}
+
+Le poste d'analyse n'ouvre aucune page suspecte : il n'exécute pas de JavaScript
+distant, ne charge pas d'image et n'envoie pas d'en-tête d'authentification.
+Cette règle protège l'analyste et rend l'outil utilisable sur un réseau
+d'entreprise sans passerelle d'isolation.
+
+\subsection{Ce qui sort de la machine}
+
+L'analyse est locale. Aucune page n'est ouverte, aucun script distant n'est
+exécuté, aucune image n'est chargée. L'outil lui-même n'émet aucune requête
+sortante ; la seule exception est la résolution DNS utilisée pour le référentiel
+de réputation, qui ne transmet que le \emph{nom de domaine enregistré}, jamais
+l'adresse complète ni son chemin, et se désactive par
+\code{CLAIRLIEN\_NETWORK\_LOOKUP=0}.
+
+\subsection{Données personnelles}
+
+Aucune adresse analysée n'est conservée : rien n'est écrit sur disque pendant une
+analyse, ni dans un journal, ni dans une base. Le cache de réputation ne vit
+qu'en mémoire du processus, et ne contient de toute façon que des noms de
+domaine. Les scripts d'évaluation peuvent le persister dans un fichier, par une
+variable d'environnement dédiée : c'est un choix de script, jamais celui du
+service. La saisie d'un lien contenant un identifiant de session
+reste néanmoins une donnée sensible : l'usage recommandé est de retirer les
+paramètres avant analyse, et l'interface ne les transmet pas au journal du
+serveur.
+
+\subsection{Biais et équité}
+
+Le corpus sur-représente les marques internationales et les services grand public,
+au détriment des enseignes locales de taille moyenne. Un phishing visant une
+coopérative régionale ou une administration peu connue sera donc plus difficile à
+détecter, non par faiblesse du modèle mais par absence d'exemples. Ce point est
+assumé et documenté, plutôt que corrigé par un argument commercial.
+
+% ============================== 9. VALIDATION ===============================
+\section{Validation}
+
+\subsection{Tests automatisés}
+
+Trente tests couvrent les fonctions sensibles : extraction des indices sur des
+adresses de référence, absence de faux positif sur des domaines officiels,
+détection du typosquatting, traitement du Punycode, cohérence de l'attribution
+SHAP, stabilité des quatre niveaux, et deux garde-fous ajoutés lors de l'audit de
+fond en comble : aucune phrase rassurante ne doit apparaître dans \og{}ce qui pousse
+vers l'alerte\fg{}, aucun identifiant technique ne doit apparaître dans un texte
+affiché.
+
+\begin{lstlisting}[language=bash]
+$ python3 -m pytest tests/ -q
+..............................                           [100%]
+30 passed in 11.46s
+\end{lstlisting}
+
+\subsection{Contrôles sur cas réels}
+
+Douze scénarios de démonstration couvrent les techniques courantes : marque en
+sous-domaine, substitution de caractère, Punycode, tunnel, adresse IP nue, site
+compromis, arrobe trompeuse, domaine récent ; et quatre cas légitimes, dont une
+petite entreprise marocaine non classée Tranco. Les douze verdicts sont conformes
+à l'attendu.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+\rowcolor{bpri}\thd{Cas de démonstration} & \thd{Score} & \thd{Verdict}\\
+\midrule
+Marque en sous-domaine (\code{paypal.com.secure-verify-account.xyz}) & 100,0 & critique\\
+\rowcolor{browalt}Substitution leet (\code{paypa1-security.com}) & 99,9 & critique\\
+Punycode (\code{xn\text{-}\text{-}pple\text{-}43d.com}) & 100,0 & critique\\
+\rowcolor{browalt}Tunnel gratuit (\code{ngrok-free.app}) & 100,0 & critique\\
+Adresse IP nue avec port 8080 & 100,0 & critique\\
+\rowcolor{browalt}Site compromis (faux Ameli) & 100,0 & critique\\
+Arrobe trompeuse (\code{login.microsoft.com@portal-session.top}) & 100,0 & critique\\
+\rowcolor{browalt}PayPal officiel & 0,4 & légitime\\
+Attijariwafa Bank officiel & 4,9 & légitime\\
+\rowcolor{browalt}Lien profond GitHub (chemin très long) & 0,0 & légitime\\
+Petite entreprise locale marocaine & 3,5 & légitime\\
+\bottomrule
+\end{tabular}
+\caption{Vérification sur les cas de démonstration. Ces scores sont ceux du modèle
+livré, mesurés par l'interface de programmation le 29 octobre 2026.}
+\end{table}
+
+\subsection{Les défauts trouvés et corrigés à l'audit}
+
+Un audit systématique de l'application a été mené après la mise au point : chaque
+écran a été rejoué, chaque phrase affichée relue, chaque chiffre publié comparé à
+la mesure. Il a produit dix corrections, toutes de la même famille : un texte ou
+un fichier qui contredit ce que l'outil promet par ailleurs.
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Les longueurs commentées par le signe du modèle.} \og{}Nom d'hôte :
+  36 caractères, soit un point de vigilance \fg{} sous un verdict Légitime, et
+  \og{}10 caractères, soit un point de vigilance \fg{} sous un verdict d'alerte : la
+  même mesure recevait un jugement contraire au verdict affiché à côté. Les
+  longueurs se lisent désormais par rapport à un seuil, jamais par rapport au
+  signe de la contribution (figure~\ref{fig:verdict} en donne la version écran).
+  \item \textbf{Une page officielle accusée d'usurpation.} \code{cihbank.ma}, qui
+  est le domaine officiel de la banque, contenait le nom de la marque et passait
+  donc pour un leurre : le verdict était forcé à \og{}phishing probable \fg{} sur une
+  adresse légitime. Le contrôle exclut maintenant le domaine officiel de chaque
+  marque inventoriée.
+  \item \textbf{Un compte de classement présenté comme un rang.} \og{}Le domaine
+  figure parmi les 1 sites les plus consultés au monde \fg{} pour Google : le rang
+  est une position, la phrase est corrigée en conséquence.
+  \item \textbf{Une mesure rassurante sous un titre d'alerte.} \og{}Chemin de 0
+  caractère, ce qui reste court \fg{} figurait dans \og{}ce qui pousse vers
+  l'alerte\fg{} parce que le modèle donnait un poids positif à cette valeur. Les
+  deux listes sont désormais filtrées par le côté factuel de la valeur, exposé par
+  l'interface de programmation.
+  \item \textbf{Un message d'erreur technique en anglais.} Coller plus de cent
+  adresses affichait \code{List should have at most 100 items} : la page annonce
+  maintenant la limite en français et propose de ne garder que les cent premières,
+  et aucun message technique ne peut plus remonter à l'écran.
+  \item \textbf{Une promesse de confidentialité fausse.} La page et le rapport
+  annonçaient \og{}rien n'est écrit sur disque pendant une analyse\fg{}, alors que le
+  cache de réputation écrivait un fichier à chaque appel : un simple test de lot y
+  avait ajouté cent entrées. Le cache ne vit plus qu'en mémoire, la persistance
+  demande une variable d'environnement réservée aux scripts d'évaluation, et les
+  trois textes concernés disent maintenant exactement ce qui se passe.
+  \item \textbf{Des mesures rassurantes servant de raisons.} Sur
+  \code{cihbank.ma}, le score moyen (42,5) vient de l'absence de réputation et
+  non de l'écriture, si bien qu'aucun indice de forme ne joue contre le lien.
+  Les deux listes se remplissaient pourtant de \og{}chemin court\fg{} et de
+  \og{}nom d'hôte court\fg{}, c'est-à-dire de phrases rassurantes sous le titre
+  \og{}ce qui pèse\fg{}. Elles restent maintenant vides, et l'écran nomme la
+  cause : la réputation, pas l'écriture.
+  \item \textbf{Un classement présenté comme une appartenance.} \code{cihbank.ma}
+  est 547\,416e au monde, et la phrase disait \og{}appartient aux classements
+  mondiaux de réputation\fg{} : c'est vrai du rang, faux de la réputation. La
+  phrase donne désormais le rang réel, et l'accueil rappelle que le domaine est
+  \og{}peu ou pas classé\fg{} plutôt que \og{}inconnu\fg{}.
+  \item \textbf{Un test figé sur un ancien modèle.} Un test attendait un score de
+  60,0 que le modèle livré ne produit plus. Il a été rejoué contre l'interface de
+  programmation et réécrit sur la mesure réelle.
+\end{enumerate}
+
+\subsection{Rejeu du test aveugle par l'interface}
+
+Les 1\,000 adresses du test aveugle ont été soumises une à une à l'interface de
+programmation, et non seulement au modèle. Le taux de décisions correctes est de
+99,0\,\%, identique à la mesure hors interface, ce qui confirme que la chaîne
+complète ne dégrade pas le résultat du modèle.
+
+% ============================== 10. PERSPECTIVES ============================
+\section{Perspectives}
+
+Quatre prolongements, classés par rapport entre l'effort et le bénéfice.
+
+\begin{enumerate}
+  \item \textbf{Alimenter les indices de site, et n'en garder que les utiles.}
+        Les huit indices de site existent mais ne sont pas alimentés. Un
+        connecteur vers un service d'analyse de page, exécuté dans un bac à
+        sable, sans jamais exposer le poste de l'analyste, activerait le mode
+        complet : c'est le chantier qui comblerait l'écart mesuré sur les liens
+        réels. L'audit a montré par ailleurs seize indices quasi inertes sur
+        quarante-sept ; les mesurer puis les élaguer vaut mieux que les
+        conserver par prudence.
+  \item \textbf{Validation temporelle et réentraînement périodique.} Entraîner
+        sur les campagnes d'un mois, tester sur le mois suivant : c'est la
+        mesure qui manque le plus au projet, car elle dirait combien de temps un
+        modèle reste pertinent. Un réentraînement sur les nouveaux liens de
+        Phishing.Database, avec un jeu de référence figé, en découle.
+  \item \textbf{Élargir le corpus aux enseignes locales.} La liste de 45 marques
+        protégées est le principal angle mort sur le terrain marocain : y
+        intégrer les enseignes régionales et les administrations améliorerait la
+        couverture sans modifier l'architecture.
+  \item \textbf{Passer de l'outil au service.} Conteneur reproductible,
+        intégration continue, journalisation et branchement sur une messagerie :
+        ce sont les briques qui manquent pour un usage partagé, et aucune ne
+        touche au modèle.
+\end{enumerate}
+
+% ============================== 11. CONCLUSION ==============================
+\section{Conclusion}
+
+ClairLien démontre qu'une détection de phishing utile ne demande pas
+nécessairement une infrastructure lourde : les chiffres sont au chapitre~5, avec
+leurs limites.
+
+Le vrai apport ne réside pas dans le score mais dans ce qui l'accompagne.
+Chaque décision est décomposée indice par indice, puis traduite en français :
+l'utilisateur apprend qu'une marque se cache dans un sous-domaine, que le
+domaine est absent du classement mondial, ou que le cadenas ne garantit rien.
+L'analyseur, lui, dispose d'une justification qu'il peut opposer à un
+correspondant, et d'un point de départ pour sa propre enquête.
+
+Le projet a également montré que les erreurs les plus coûteuses ne viennent pas
+du choix de l'algorithme, mais de la fabrication du corpus : les quatre défauts
+de la section~5.6 produisaient chacun un score flatteur, et les corriger a fait
+baisser les chiffres et augmenter la valeur de l'outil.
+
+\begin{obsbox}[Bilan]
+Un modèle plus modeste aux résultats vérifiables vaut mieux qu'un modèle
+spectaculaire dont on ignore ce qu'il a appris. C'est la ligne directrice que
+ce projet a suivie, parfois contre son propre intérêt apparent.
+\end{obsbox}
+
+% ============================== ANNEXES =====================================
+\appendix
+\section{Reproduire les résultats}
+
+\begin{lstlisting}[language=bash,caption={Chaîne complète, de la collecte à l'application}]
+pip install -r requirements.txt
+
+python3 scripts/collect_real_legit.py       # URL reelles de sites legitimes
+python3 scripts/build_corpus_v4.py          # corpus + decoupage par hote
+python3 scripts/train_enriched.py           # modeles + metriques de validation
+python3 scripts/fit_serving_pipeline.py     # calibration + seuil de decision
+python3 scripts/evaluate_serving.py         # chiffres de la chaine servie
+python3 scripts/refresh_shap.py             # importance des indices
+
+python3 -m uvicorn app.server:app --host 0.0.0.0 --port 8000
+# http://127.0.0.1:8000
+\end{lstlisting}
+
+\section{Organisation du dépôt}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{4.2cm}X}
+\toprule
+\rowcolor{bpri}\thd{Chemin} & \thd{Contenu}\\
+\midrule
+\code{app/} & API (\code{server.py}) et interface (\code{static/index.html}, ressources)\\
+\rowcolor{browalt}\code{src/} & extraction des indices, explicabilité, résolution réseau, entraînement\\
+\code{models/} & modèles sérialisés, métriques, rapport d'entraînement\\
+\rowcolor{browalt}\code{data/} & corpus, découpages, données brutes, cache de géolocalisation\\
+\code{scripts/} & construction du corpus, entraînement, calibration, importance\\
+\rowcolor{browalt}\code{tests/} & tests automatisés\\
+\code{docs/} & ce rapport, la présentation, les spécifications, les captures\\
+\bottomrule
+\end{tabularx}
+\caption{Organisation des fichiers.}
+\end{table}
+
+\section{Glossaire}
+
+\begin{description}[leftmargin=0pt,style=nextline,itemsep=4pt]
+  \item[Phishing] Hameçonnage : tromper une personne pour lui faire livrer des
+        identifiants ou un paiement, le plus souvent via un lien.
+  \item[Typosquatting] Enregistrement d'un domaine qui imite visuellement ou
+        typographiquement une marque connue.
+  \item[Punycode] Encodage des noms de domaine internationaux ; permet
+        d'afficher des caractères non latins, donc de fabriquer des homographes.
+  \item[Tranco] Classement quotidien des noms de domaine les plus consultés au
+        monde, établi à partir de plusieurs fournisseurs de mesure.
+  \item[SHAP] Méthode d'attribution qui répartit une prédiction entre les
+        variables d'entrée, de façon exacte pour les modèles d'arbres.
+  \item[Score de Brier] Mesure de la qualité d'une probabilité : moyenne du carré
+        de l'écart entre la probabilité annoncée et le résultat réel. Plus bas est
+        meilleur.
+  \item[F1] Moyenne harmonique de la précision et du rappel ; vaut 1 pour un
+        modèle parfait.
+  \item[Fausse alerte] Lien légitime classé piégé. C'est l'erreur la plus coûteuse
+        en usage réel, car elle décrédibilise l'outil.
+\end{description}
+
+\section{Références}
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item APWG, \emph{Phishing Activity Trends Report}, rapports trimestriels.
+  \item Tranco List, classement des domaines les plus consultés,
+        \url{https://tranco-list.eu}.
+  \item Phishing.Database, liste publique de liens de phishing actifs.
+  \item S. M. Lundberg, S.-I. Lee, \emph{A Unified Approach to Interpreting Model
+        Predictions}, NeurIPS 2017.
+  \item T. Chen, C. Guestrin, \emph{XGBoost: A Scalable Tree Boosting System},
+        KDD 2016.
+  \item Natural Earth, fonds de carte vectoriels du domaine public.
+\end{enumerate}
+
+
+\subsection*{Journal des versions du rapport}
+\addcontentsline{toc}{subsection}{Journal des versions}
+\begin{center}
+\small
+\begin{tabular}{@{}llp{0.52\textwidth}@{}}
+\toprule
+\textbf{Date} & \textbf{Version} & \textbf{Changement} \\
+\midrule
+28 novembre 2025 & 0.1 & première trame, corpus synthétique de 3\,600 adresses \\
+2 décembre 2025  & 0.4 & corpus enrichi, découpage par domaine, modèles servis \\
+3 décembre 2025  & 1.0 & version actuelle : 94\,627 adresses, calibration, modèles servis \\
+11 décembre 2026 & 1.1 & audit de bout en bout, dix corrections, mesures extérieures publiées \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2mm}
+{\small\itshape Le rapport est rédigé en même temps que le code : chaque chiffre cité provient d'un fichier du dépôt, régénérable par les scripts de l'annexe A.}
+
+\end{document}

@@ -1,0 +1,32 @@
+{
+  "train_urls": 79275,
+  "val_urls": 15352,
+  "external_test_urls": 1000,
+  "labels": {
+    "legitimate": 71874,
+    "phishing": 22753
+  },
+  "by_category": {
+    "legit_real": 27266,
+    "phish_real": 18000,
+    "legit_unknown_real": 13557,
+    "legit_unknown_deep": 9657,
+    "legit_unknown_apex": 8332,
+    "legit_long_tail": 5770,
+    "legit_dirty_path": 5682,
+    "phish_real_http": 3288,
+    "phish_apex_form": 1465,
+    "legit_giant_shape": 1352,
+    "legit_brand_official": 258
+  },
+  "real_data_share_pct": 67.2,
+  "by_source": {
+    "real_sitemap_collect": 40823,
+    "hard_negative_synthetic": 31051,
+    "phishing_database": 22753
+  },
+  "unique_hostnames": 36508,
+  "external_test_hostnames": 913,
+  "hostname_overlap_train_val": 0,
+  "hostname_overlap_with_external": 0
+}

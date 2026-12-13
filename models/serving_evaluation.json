@@ -1,0 +1,74 @@
+{
+  "threshold": 0.782,
+  "validation": {
+    "threshold": 0.782,
+    "accuracy": 0.9872329338196978,
+    "precision": 0.9950304946916648,
+    "recall": 0.9620004367765888,
+    "f1_score": 0.9782367310681768,
+    "roc_auc": 0.9972604665271034,
+    "brier_score": 0.009108739166379073,
+    "false_positive_rate": 0.002042142393019586,
+    "false_negative_rate": 0.03799956322341123,
+    "confusion_matrix": {
+      "tn": 10751,
+      "fp": 22,
+      "fn": 174,
+      "tp": 4405
+    }
+  },
+  "external_blind_test": {
+    "threshold": 0.782,
+    "accuracy": 0.994,
+    "precision": 1.0,
+    "recall": 0.988,
+    "f1_score": 0.993963782696177,
+    "roc_auc": 0.9999399999999999,
+    "brier_score": 0.0036816707850560286,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.012,
+    "confusion_matrix": {
+      "tn": 500,
+      "fp": 0,
+      "fn": 6,
+      "tp": 494
+    }
+  },
+  "field": {
+    "sets": {
+      "field_test.csv": {
+        "n_legit": 65,
+        "flagged": [
+          {
+            "url": "https://www.bmcecapitalbourse.com/fr/marches/actions",
+            "score_pct": 98.5
+          },
+          {
+            "url": "https://www.enssup.gov.ma/fr/actualites/1234",
+            "score_pct": 78.5
+          }
+        ],
+        "n_phish": 0,
+        "detected": 0
+      },
+      "field_test_v2.csv": {
+        "n_legit": 50,
+        "flagged": [],
+        "n_phish": 0,
+        "detected": 0
+      },
+      "field_test_phishing.csv": {
+        "n_legit": 0,
+        "flagged": [],
+        "n_phish": 15,
+        "detected": 15
+      }
+    },
+    "legit": 115,
+    "flagged": 2,
+    "false_alarm_rate": 0.0174,
+    "phish": 15,
+    "detected": 15,
+    "recall": 1.0
+  }
+}

@@ -1,0 +1,22 @@
+# Normalisation des fins de ligne : un seul style, celui de Linux
+* text=auto eol=lf
+
+# Fichiers binaires : jamais de conversion, jamais de diff textuel
+*.joblib binary
+*.pdf     binary
+*.png     binary
+*.jpg     binary
+*.ico     binary
+*.woff    binary
+*.woff2   binary
+*.ttf     binary
+
+# Sources texte et données tabulaires
+*.tex text eol=lf
+*.md  text eol=lf
+*.csv text eol=lf
+
+# Le corpus et les gros JSON ne s'affichent pas dans les diffs de demande de fusion
+data/majestic_ranks.json -diff
+data/tranco_top100k.txt  -diff
+data/splits/*.csv        -diff -merge

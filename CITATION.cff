@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "ClairLien — vérification d'URL expliquée en français"
+message: "Si vous réutilisez ce travail, citez-le ainsi."
+type: software
+authors:
+  - family-names: "KPADENOU"
+    given-names: "Kossi Roland"
+    affiliation: "ENSA Béni Mellal — Filière IA & Cybersécurité"
+abstract: >-
+  Outil d'analyse de liens piégés qui rend un verdict gradué et l'explique en
+  français à partir de l'adresse seule : 47 indices, quatre modèles, un seuil
+  calibré. Mesuré sur un corpus de 94 627 adresses (F1 0,9940 sur le test
+  aveugle) et confronté à 4 000 adresses extérieures (PhishTank, Tranco).
+version: 1.0.0
+date-released: "2026-10-29"
+license: MIT
+repository-code: "https://github.com/RolandKHax/ClairLien"
+keywords:
+  - phishing
+  - cybersécurité
+  - explicabilité
+  - français

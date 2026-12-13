@@ -1,0 +1,6 @@
+# Dépendances de développement et de vérification (non nécessaires à l'exécution).
+-r requirements.txt
+
+pytest>=8.0.0
+# rendu navigateur pour les captures et les contrôles d'interface
+playwright>=1.47.0
